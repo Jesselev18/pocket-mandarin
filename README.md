@@ -4,4 +4,4 @@ A Mandarin vocabulary trainer for phones: flashcards, hands-free listening and a
 
 Open the site in Safari, tap Share, then Add to Home Screen.
 
-Sound uses the phone's own Taiwan Mandarin (zh-TW) voice.
+Recordings are computer-generated. The Mandarin voice was trained on the Baker (DataBaker) dataset, which is for **non-commercial use only**.
