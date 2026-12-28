@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pocket Mandarin</title>
+<meta name="claude:search" content="A phone-sized Mandarin vocabulary trainer with 637 words and phrases in 28 topics. Each card shows the characters, pinyin, a tone line for every syllable, a sounds-like spelling, spoken audio, the English meaning and an example sentence. Study in ten-card trips with spaced repetition, listen hands-free, or search the word list. Cobalt blue and yellow, styled like a metro sign. Also called Chinese flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1f41d8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mandarin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f41d8,#0c1647);--on:#fff;--soft:light-dark(#ffffffc9,#c3ccf7);--card:light-dark(#fff,#18235c);--ink:light-dark(#10163a,#f3f5ff);--mute:light-dark(#545b7d,#b0b9e6);--line:light-dark(#dfe3f3,#33407f);--go:#ffd60a;--t1:light-dark(#c4320a,#ff9b7a);--t2:light-dark(#8a5a00,#ffd166);--t3:light-dark(#0b7a3b,#6fe0a0);--t4:light-dark(#1f41d8,#9db4ff);--t0:var(--mute)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Segoe UI",Roboto,"Noto Sans","Noto Sans CJK SC",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+.han{font-family:"PingFang TC","PingFang SC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t0{color:var(--t0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 16px env(safe-area-inset-bottom)}
+claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-color:#fff;--claude-background:transparent}
+h1{font-size:19px;font-weight:700;flex:1;white-space:nowrap}
+.top{height:44px;padding:0 12px;border-radius:22px;font-size:15px;font-weight:600;background:#ffffff26}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+</style></head><body><div id="app">
+<claude-header><h1>Pocket Mandarin</h1><button class="top" id="b-tones">Tones</button><button class="top" id="b-set">Settings</button></claude-header>
+<style>
+#topic{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-align:left}
+#topic small{font-size:14px;font-weight:400;color:var(--soft)}
+#topic::after,.tp::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
+#track{display:flex;align-items:center;height:30px;position:relative;margin:0 2px 8px}
+#track::before{content:"";position:absolute;left:4px;right:4px;height:4px;background:#ffffff4d}
+#track b{position:absolute;left:4px;height:4px;background:var(--go);transition:width .3s}
+#track i{position:absolute;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:3px solid #ffffff8c}
+#track i.d{background:var(--go);border-color:var(--go)}#track i.n{width:22px;height:22px;margin-left:-11px;border-color:var(--go);background:var(--bg)}
+#card{flex:1;min-height:0;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;text-align:center}
+#card>div{margin:auto 0;width:100%}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}
+.syl{display:flex;flex-direction:column;align-items:center}
+.syl .han{font-size:var(--fs);line-height:1.12;color:var(--ink)}
+.syl svg{width:46px;height:22px;display:block}
+.syl span{font-size:23px;font-weight:600;line-height:1.25}
+.like{color:var(--mute);margin-top:6px}.like b{color:var(--ink);font-weight:600}
+#card.up .word{zoom:.72}#card.up .like{margin-top:2px;font-size:15px}#card.up .play{margin-top:8px;height:44px}#card.up .ans{margin-top:10px;padding-top:10px}#card.up .ex{margin-top:8px;padding:8px}
+.play{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;background:light-dark(#e9edff,#2a3880);font-weight:600;margin-top:14px}
+.play svg{width:20px;height:20px;fill:currentColor}
+.mean{font-size:27px;line-height:1.2;font-weight:700}
+.ans{margin-top:16px;padding-top:16px;border-top:2px dashed var(--line)}
+.ex{display:block;width:100%;margin-top:14px;padding:12px;border-radius:14px;background:light-dark(#f2f4fd,#212d6d)}
+.ex .han{display:block;font-size:21px;line-height:1.35}.ex em{display:block;font-style:normal;color:var(--mute);font-size:15px}.ex span:last-child{display:block;font-size:15px}
+.acts{display:flex;gap:10px;padding:12px 0}
+.acts button{flex:1;height:60px;border-radius:18px;font-size:18px;font-weight:700;background:#ffffff26}
+.acts .go{background:var(--go);color:#10163a}
+#undo{flex:0 0 76px;font-size:15px;font-weight:600}#undo:disabled{opacity:.4}
+#msg{font-size:14px;text-align:center;padding:4px 0 8px}
+</style>
+<main id="v-study">
+<button id="topic"><span></span><small></small></button>
+<div id="track" role="img"></div>
+<section id="card" aria-live="polite"></section>
+<div class="acts" id="acts"></div>
+</main>
+<style>
+#v-listen .word{justify-content:center}
+#l-card{flex:1;min-height:0;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:22px;padding:18px;display:flex;text-align:center}
+#l-card>div{margin:auto;width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px;padding-top:6px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--go);margin:0}
+</style>
+<main id="v-listen" hidden>
+<button id="topic2" class="tp"><span></span></button>
+<section id="l-card"></section>
+<div class="opts"><label><input type="checkbox" id="l-en">Say English</label><label><input type="checkbox" id="l-ex">Say example</label></div>
+<div class="acts"><button id="l-prev">Back</button><button id="l-play" class="go">Play</button><button id="l-next">Skip</button></div>
+</main>
+<style>
+.tp{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-align:left}
+#q{width:100%;height:48px;border-radius:14px;border:0;padding:0 16px;background:var(--card);color:var(--ink);margin:6px 0 10px}#q::placeholder{color:var(--mute)}
+#list{flex:1;min-height:0;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:4px 16px 20px}
+#list h2{font-size:17px;padding:18px 0 4px}
+#list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+#list .han{font-size:22px;line-height:1.2}#list .p{font-size:15px;font-weight:600}#list .e{grid-row:1/3;grid-column:2;font-size:15px}
+nav{display:flex;margin:0 -16px;border-top:1px solid #ffffff33}
+nav button{flex:1;height:56px;font-weight:600;color:var(--soft)}nav button[aria-current=true]{color:#fff;box-shadow:inset 0 4px var(--go)}
+</style>
+<main id="v-words" hidden><input id="q" type="search" placeholder="Search English, pinyin or characters" aria-label="Search words" autocomplete="off"><div id="list"></div></main>
+<p id="msg" role="status" hidden></p>
+<nav><button data-v="study">Study</button><button data-v="listen">Listen</button><button data-v="words">Words</button></nav>
+</div>
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:85%;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#050a2899}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 4px}.dh h2{font-size:21px}.dh button{height:44px;font-weight:600;padding:0 6px}
+.db{padding:0 18px 24px}
+#d-topic .db button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border-top:1px solid var(--line);text-align:left}
+#d-topic small{font-size:14px;color:var(--mute)}#d-topic [aria-pressed=true]{font-weight:700;color:var(--t4)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:58px;border-top:1px solid var(--line)}
+.set select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 8px;max-width:56%}
+.set input{accent-color:#1f41d8}.cp{height:44px;padding:0 16px;border-radius:12px;font-weight:600;background:light-dark(#e9edff,#2a3880);white-space:nowrap}#p-in{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
+.tone{display:grid;grid-template-columns:64px 70px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.tone svg{width:64px;height:32px}.tone b{font-size:26px}.tone span{font-size:15px}
+.note{font-size:15px;color:var(--mute);padding-top:12px}
+</style>
+<dialog id="d-topic" aria-label="Choose a topic"><div class="dh"><h2>Choose a topic</h2><button data-x>Close</button></div><div class="db"></div></dialog>
+<dialog id="d-tones" aria-label="The tones"><div class="dh"><h2>The tones</h2><button data-x>Close</button></div><div class="db" id="tonelist"></div></dialog>
+<dialog id="d-set" aria-label="Settings"><div class="dh"><h2>Settings</h2><button data-x>Close</button></div><div class="db">
+<label class="set">Card starts with<select id="s-front"><option value="zh">Chinese</option><option value="en">English</option></select></label>
+<label class="set">Characters<select id="s-script"><option value="t">Traditional</option><option value="s">Simplified</option></select></label>
+<label class="set">Voice<select id="s-voice"><option value="rec">Recorded</option><option value="zh-TW">Phone, Taiwan</option><option value="zh-CN">Phone, Mainland</option></select></label>
+<label class="set">Speed<select id="s-rate"><option value="0.6">Slow</option><option value="0.8">Relaxed</option><option value="1">Normal</option></select></label>
+<label class="set">Cards per trip<select id="s-n"><option>5</option><option>10</option><option>15</option></select></label>
+<label class="set">Play each new card aloud<input type="checkbox" id="s-auto"></label>
+<p class="note" id="saved">Progress is saved on this phone.</p>
+<div class="set"><span>Move progress to another copy</span><button class="cp" id="p-copy">Copy code</button></div>
+<div class="set"><input id="p-in" placeholder="Paste a progress code" aria-label="Paste a progress code" autocomplete="off"><button class="cp" id="p-add">Add</button></div>
+<p class="note" id="p-msg" role="status" hidden></p>
+<p class="note" id="sound">Loading sound…</p>
+<p class="note">Recorded sound comes with the app. The two phone voices only work if your phone has them.</p>
+</div></dialog>
+<script>
+{
+const C=[
+{"c":"Greetings","s":"你好","p":["nǐ","hǎo"],"k":"nee-haow","e":"Hello","v":"ní hǎo","x":"你好，我是小美。","xp":"Nǐ hǎo, wǒ shì xiǎo měi.","xe":"Hello, I'm Xiaomei.","a":[0,4571,10971,3657]},
+{"c":"Greetings","s":"你们好","t":"你們好","p":["nǐ","men","hǎo"],"k":"nee-mun-haow","e":"Hello (to a group)","a":[19199,5355,0,3788]},
+{"c":"Greetings","s":"再见","t":"再見","p":["zài","jiàn"],"k":"dzigh-jyen","e":"Goodbye","x":"明天见，再见！","xt":"明天見，再見！","xp":"Míng tiān jiàn, zài jiàn!","xe":"See you tomorrow, bye!","a":[28342,4441,9273,3788]},
+{"c":"Greetings","s":"谢谢","t":"謝謝","p":["xiè","xie"],"k":"shyeh-shyeh","e":"Thank you","x":"谢谢你的帮忙。","xt":"謝謝你的幫忙。","xp":"Xiè xie nǐ de bāng máng.","xe":"Thanks for your help.","a":[45844,4963,8882,4310]},
+{"c":"Greetings","s":"不客气","t":"不客氣","p":["bù","kè","qi"],"k":"boo-kuh-chee","e":"You're welcome","v":"bú kè qi","a":[63999,5616,0,4833]},
+{"c":"Greetings","s":"对不起","t":"對不起","p":["duì","bu","qǐ"],"k":"dway-boo-chee","e":"I'm sorry","x":"对不起，我忘了。","xt":"對不起，我忘了。","xp":"Duì bu qǐ, wǒ wàng le.","xe":"Sorry, I forgot.","a":[74448,5486,9404,4310]},
+{"c":"Greetings","s":"抱歉","p":["bào","qiàn"],"k":"baow-chyen","e":"Sorry (more formal)","x":"抱歉，我来晚了。","xt":"抱歉，我來晚了。","xp":"Bào qiàn, wǒ lái wǎn le.","xe":"Sorry I'm late.","a":[93648,4702,10057,2743]},
+{"c":"Greetings","s":"没关系","t":"沒關係","p":["méi","guān","xi"],"k":"may-gwahn-shee","e":"It's fine, no worries","a":[111150,5747,0,8620]},
+{"c":"Greetings","s":"请问","t":"請問","p":["qǐng","wèn"],"k":"cheeng-wun","e":"Excuse me, may I ask…","x":"请问，厕所在哪里？","xt":"請問，廁所在哪裡？","xp":"Qǐng wèn, cè suǒ zài nǎ lǐ?","xe":"Excuse me, where is the bathroom?","a":[125517,4833,11886,8620]},
+{"c":"Greetings","s":"不好意思","p":["bù","hǎo","yì","si"],"k":"boo-haow-ee-szz","e":"Excuse me, sorry to bother you","x":"不好意思，借过一下。","xt":"不好意思，借過一下。","xp":"Bù hǎo yì si, jiè guò yī xià.","xe":"Excuse me, coming through.","a":[150856,6661,12800,10188]},
+{"c":"Greetings","s":"好的","p":["hǎo","de"],"k":"haow-duh","e":"Okay, sure","a":[180505,4179,0,6008]},
+{"c":"Greetings","s":"好啊","p":["hǎo","a"],"k":"haow-ah","e":"Sure! (softer, friendlier)","a":[190692,4179,0,3135]},
+{"c":"Greetings","s":"是的","p":["shì","de"],"k":"shr-duh","e":"Yes","a":[198006,4310,0,3396]},
+{"c":"Greetings","s":"对","t":"對","p":["duì"],"k":"dway","e":"Correct, that's right","a":[205712,3135,0,6530]},
+{"c":"Greetings","s":"好久不见","t":"好久不見","p":["hǎo","jiǔ","bù","jiàn"],"k":"haow-jyoh-boo-jyen","e":"Long time no see","v":"háo jiǔ bú jiàn","a":[215377,7053,0,6922]},
+{"c":"Greetings","s":"很高兴认识你","t":"很高興認識你","p":["hěn","gāo","xìng","rèn","shi","nǐ"],"k":"hun-gaow-sheeng-run-shr-nee","e":"Nice to meet you","a":[229352,9273,0,5224]},
+{"c":"Greetings","s":"早安","p":["zǎo","ān"],"k":"dzaow-ahn","e":"Good morning","a":[243849,4571,0,4441]},
+{"c":"Greetings","s":"午安","p":["wǔ","ān"],"k":"woo-ahn","e":"Good afternoon","a":[252861,4310,0,5224]},
+{"c":"Greetings","s":"晚安","p":["wǎn","ān"],"k":"wahn-ahn","e":"Good night","a":[262395,4441,0,4179]},
+{"c":"Greetings","s":"最近怎么样","t":"最近怎麼樣","p":["zuì","jìn","zěn","me","yàng"],"k":"dzway-jeen-dzun-muh-yahng","e":"How have you been lately?","a":[271015,7445,0,7575]},
+{"c":"Greetings","s":"欢迎","t":"歡迎","p":["huān","yíng"],"k":"hwahn-eeng","e":"Welcome","x":"欢迎来台湾！","xt":"歡迎來台灣！","xp":"Huān yíng lái tái wān!","xe":"Welcome to Taiwan!","a":[286035,4571,8359,3788]},
+{"c":"Greetings","s":"没问题","t":"沒問題","p":["méi","wèn","tí"],"k":"may-wun-tee","e":"No problem","a":[302753,5747,0,4441]},
+{"c":"Greetings","s":"当然","t":"當然","p":["dāng","rán"],"k":"dahng-rahn","e":"Of course","x":"我当然记得。","xt":"我當然記得。","xp":"Wǒ dāng rán jì de.","xe":"Of course I remember.","a":[312941,4571,7445,4310]},
+{"c":"Greetings","s":"生日快乐","t":"生日快樂","p":["shēng","rì","kuài","lè"],"k":"shung-rr-kwigh-luh","e":"Happy birthday","x":"祝你生日快乐！","xt":"祝你生日快樂！","xp":"Zhù nǐ shēng rì kuài lè!","xe":"Wishing you a happy birthday!","a":[329267,7184,9012,5355]},
+{"c":"Greetings","s":"新年快乐","t":"新年快樂","p":["xīn","nián","kuài","lè"],"k":"sheen-nyen-kwigh-luh","e":"Happy New Year","a":[350818,7314,0,5355]},
+{"c":"Greetings","s":"哪里哪里","t":"哪裡哪裡","p":["nǎ","lǐ","nǎ","lǐ"],"k":"nah-lee-nah-lee","e":"You flatter me (modest reply to a compliment)","a":[363487,6661,0,5094]},
+{"c":"Getting by","s":"我听不懂","t":"我聽不懂","p":["wǒ","tīng","bù","dǒng"],"k":"waw-teeng-boo-doong","e":"I don't understand (what I hear)","x":"对不起，我听不懂。","xt":"對不起，我聽不懂。","xp":"Duì bu qǐ, wǒ tīng bù dǒng.","xe":"Sorry, I don't understand.","a":[0,6661,10971,6400]},
+{"c":"Getting by","s":"我看不懂","p":["wǒ","kàn","bù","dǒng"],"k":"waw-kahn-boo-doong","e":"I can't read this","x":"我看不懂菜单。","xt":"我看不懂菜單。","xp":"Wǒ kàn bù dǒng cài dān.","xe":"I can't read the menu.","a":[24032,6400,8359,6661]},
+{"c":"Getting by","s":"请再说一次","t":"請再說一次","p":["qǐng","zài","shuō","yī","cì"],"k":"cheeng-dzigh-shwaw-ee-tsz","e":"Please say that again","v":"qǐng zài shuō yí cì","a":[45452,8882,0,6922]},
+{"c":"Getting by","s":"可以说慢一点吗","t":"可以說慢一點嗎","p":["kě","yǐ","shuō","màn","yī","diǎn","ma"],"k":"kuh-ee-shwaw-mahn-ee-dyen-mah","e":"Could you speak more slowly?","v":"ké yǐ shuō màn yì diǎn ma","a":[61256,10188,0,6792]},
+{"c":"Getting by","s":"这是什么意思","t":"這是什麼意思","p":["zhè","shì","shén","me","yì","si"],"k":"juh-shr-shun-muh-ee-szz","e":"What does this mean?","a":[78236,8228,0,6008]},
+{"c":"Getting by","s":"这个中文怎么说","t":"這個中文怎麼說","p":["zhè","ge","zhōng","wén","zěn","me","shuō"],"k":"juh-guh-joong-wun-dzun-muh-shwaw","e":"How do you say this in Chinese?","a":[92472,9273,0,10579]},
+{"c":"Getting by","s":"你会说英文吗","t":"你會說英文嗎","p":["nǐ","huì","shuō","yīng","wén","ma"],"k":"nee-hway-shwaw-eeng-wun-mah","e":"Do you speak English?","a":[112324,8620,0,7445]},
+{"c":"Getting by","s":"我的中文不好","p":["wǒ","de","zhōng","wén","bù","hǎo"],"k":"waw-duh-joong-wun-boo-haow","e":"My Chinese isn't good","a":[128389,8098,0,7445]},
+{"c":"Getting by","s":"我还在学","t":"我還在學","p":["wǒ","hái","zài","xué"],"k":"waw-high-dzigh-shyweh","e":"I'm still learning","x":"我还在学中文。","xt":"我還在學中文。","xp":"Wǒ hái zài xué zhōng wén.","xe":"I'm still learning Chinese.","a":[143932,7053,8751,5747]},
+{"c":"Getting by","s":"我知道了","p":["wǒ","zhī","dào","le"],"k":"waw-jr-daow-luh","e":"Got it, I see","a":[165483,6400,0,7053]},
+{"c":"Getting by","s":"我懂了","p":["wǒ","dǒng","le"],"k":"waw-doong-luh","e":"I understand now","v":"wó dǒng le","a":[178936,5355,0,6661]},
+{"c":"Getting by","s":"我不确定","t":"我不確定","p":["wǒ","bù","què","dìng"],"k":"waw-boo-chyweh-deeng","e":"I'm not sure","v":"wǒ bú què dìng","a":[190952,6269,0,4702]},
+{"c":"Getting by","s":"等一下","p":["děng","yī","xià"],"k":"dung-ee-shyah","e":"Wait a moment","v":"děng yí xià","a":[201923,5616,0,5094]},
+{"c":"Getting by","s":"没事","t":"沒事","p":["méi","shì"],"k":"may-shr","e":"It's nothing, I'm fine","a":[212633,4310,0,7706]},
+{"c":"Getting by","s":"不用了","p":["bù","yòng","le"],"k":"boo-yoong-luh","e":"No need, no thanks","v":"bú yòng le","x":"不用了，谢谢。","xt":"不用了，謝謝。","xp":"Bù yòng le, xiè xie.","xe":"No thanks.","a":[224649,5355,8882,7967]},
+{"c":"Getting by","s":"麻烦你了","t":"麻煩你了","p":["má","fan","nǐ","le"],"k":"mah-fahn-nee-luh","e":"Thanks for your trouble","a":[246853,6269,0,6792]},
+{"c":"Getting by","s":"可以帮我吗","t":"可以幫我嗎","p":["kě","yǐ","bāng","wǒ","ma"],"k":"kuh-ee-bahng-waw-mah","e":"Can you help me?","v":"ké yǐ bāng wǒ ma","a":[259914,7314,0,5224]},
+{"c":"Getting by","s":"可以帮我拍照吗","t":"可以幫我拍照嗎","p":["kě","yǐ","bāng","wǒ","pāi","zhào","ma"],"k":"kuh-ee-bahng-waw-pigh-jaow-mah","e":"Can you take a photo for me?","v":"ké yǐ bāng wǒ pāi zhào ma","a":[272452,9665,0,8359]},
+{"c":"Small talk","s":"你好吗","t":"你好嗎","p":["nǐ","hǎo","ma"],"k":"nee-haow-mah","e":"How are you?","v":"ní hǎo ma","a":[0,5486,0,4049]},
+{"c":"Small talk","s":"还不错","t":"還不錯","p":["hái","bù","cuò"],"k":"high-boo-tswaw","e":"Not bad, pretty good","v":"hái bú cuò","a":[9535,5747,0,8228]},
+{"c":"Small talk","s":"还可以","t":"還可以","p":["hái","kě","yǐ"],"k":"high-kuh-ee","e":"It's okay, so-so","v":"hái ké yǐ","a":[23510,5486,0,7706]},
+{"c":"Small talk","s":"你呢","p":["nǐ","ne"],"k":"nee-nuh","e":"And you?","a":[36702,3918,0,3004]},
+{"c":"Small talk","s":"你叫什么名字","t":"你叫什麼名字","p":["nǐ","jiào","shén","me","míng","zi"],"k":"nee-jyaow-shun-muh-meeng-dzz","e":"What's your name?","a":[43624,8490,0,5355]},
+{"c":"Small talk","s":"我叫…","p":["wǒ","jiào",""],"k":"waw-jyaow","e":"My name is…","x":"我叫小美。","xp":"Wǒ jiào xiǎo měi.","xe":"My name is Xiaomei.","a":[57469,4179,7184,5224]},
+{"c":"Small talk","s":"你是做什么的","t":"你是做什麼的","p":["nǐ","shì","zuò","shén","me","de"],"k":"nee-shr-dzwaw-shun-muh-duh","e":"What do you do for work?","a":[74056,8228,0,7053]},
+{"c":"Small talk","s":"你住在哪里","t":"你住在哪裡","p":["nǐ","zhù","zài","nǎ","lǐ"],"k":"nee-joo-dzigh-nah-lee","e":"Where do you live?","v":"nǐ zhù zài ná lǐ","a":[89337,7184,0,5486]},
+{"c":"Small talk","s":"我第一次来台湾","t":"我第一次來台灣","p":["wǒ","dì","yī","cì","lái","tái","wān"],"k":"waw-dee-ee-tsz-ligh-tigh-wahn","e":"It's my first time in Taiwan","a":[102007,10057,0,9796]},
+{"c":"Small talk","s":"吃饱了吗","t":"吃飽了嗎","p":["chī","bǎo","le","ma"],"k":"chr-baow-luh-mah","e":"Have you eaten? (a friendly hello)","a":[121860,6922,0,5094]},
+{"c":"Small talk","s":"真的吗","t":"真的嗎","p":["zhēn","de","ma"],"k":"jun-duh-mah","e":"Really?","a":[133876,4571,0,3265]},
+{"c":"Small talk","s":"太好了","p":["tài","hǎo","le"],"k":"tigh-haow-luh","e":"That's great!","a":[141712,5616,0,4310]},
+{"c":"Small talk","s":"太棒了","p":["tài","bàng","le"],"k":"tigh-bahng-luh","e":"Awesome!","a":[151638,5747,0,3657]},
+{"c":"Small talk","s":"好可爱","t":"好可愛","p":["hǎo","kě","ài"],"k":"haow-kuh-eye","e":"So cute!","v":"háo kě ài","a":[161042,6139,0,4049]},
+{"c":"Small talk","s":"辛苦了","p":["xīn","kǔ","le"],"k":"sheen-koo-luh","e":"Thanks for your hard work","a":[171230,6139,0,7575]},
+{"c":"Small talk","s":"加油","p":["jiā","yóu"],"k":"jyah-yoh","e":"You can do it! Go for it!","a":[184944,4702,0,8490]},
+{"c":"Small talk","s":"恭喜","p":["gōng","xǐ"],"k":"goong-shee","e":"Congratulations","x":"恭喜你！","xp":"Gōng xǐ nǐ!","xe":"Congratulations to you!","a":[198136,4702,5486,6400]},
+{"c":"Small talk","s":"没办法","t":"沒辦法","p":["méi","bàn","fǎ"],"k":"may-bahn-fah","e":"Nothing can be done about it","a":[214724,5877,0,8228]},
+{"c":"Small talk","s":"随便","t":"隨便","p":["suí","biàn"],"k":"sway-byen","e":"Anything is fine, whatever","a":[228829,4441,0,8751]},
+{"c":"Small talk","s":"慢走","p":["màn","zǒu"],"k":"mahn-dzoh","e":"Take care (said to someone leaving)","a":[242021,3918,0,4441]},
+{"c":"Small talk","s":"保重","p":["bǎo","zhòng"],"k":"baow-joong","e":"Take care of yourself","a":[250380,4310,0,6661]},
+{"c":"Small talk","s":"路上小心","p":["lù","shàng","xiǎo","xīn"],"k":"loo-shahng-shyaow-sheen","e":"Get home safe","a":[261351,6661,0,5616]},
+{"c":"Small talk","s":"待会见","t":"待會見","p":["dāi","huì","jiàn"],"k":"digh-hway-jyen","e":"See you in a bit","a":[273628,5747,0,5486]},
+{"c":"Eating out","s":"请问有几位","t":"請問有幾位","p":["qǐng","wèn","yǒu","jǐ","wèi"],"k":"cheeng-wun-yoh-jee-way","e":"How many people? (you'll hear this)","v":"qǐng wèn yóu jǐ wèi","x":"请问有几位？两位。","xt":"請問有幾位？兩位。","xp":"Qǐng wèn yǒu jǐ wèi? Liǎng wèi.","xe":"How many people? Two.","a":[0,8751,12147,5224]},
+{"c":"Eating out","s":"我们有两个人","t":"我們有兩個人","p":["wǒ","men","yǒu","liǎng","ge","rén"],"k":"waw-mun-yoh-lyahng-guh-run","e":"There are two of us","v":"wǒ men yóu liǎng ge rén","a":[26122,8228,0,5747]},
+{"c":"Eating out","s":"有位子吗","t":"有位子嗎","p":["yǒu","wèi","zi","ma"],"k":"yoh-way-dzz-mah","e":"Do you have a table?","a":[40097,6400,0,5877]},
+{"c":"Eating out","s":"我有订位","t":"我有訂位","p":["wǒ","yǒu","dìng","wèi"],"k":"waw-yoh-deeng-way","e":"I have a reservation","v":"wó yǒu dìng wèi","a":[52374,6661,0,6922]},
+{"c":"Eating out","s":"你推荐什么","t":"你推薦什麼","p":["nǐ","tuī","jiàn","shén","me"],"k":"nee-tway-jyen-shun-muh","e":"What do you recommend?","a":[65957,7314,0,6269]},
+{"c":"Eating out","s":"我要这个","t":"我要這個","p":["wǒ","yào","zhè","ge"],"k":"waw-yaow-juh-guh","e":"I'd like this one","a":[79540,6008,0,5877]},
+{"c":"Eating out","s":"我也要一样的","t":"我也要一樣的","p":["wǒ","yě","yào","yī","yàng","de"],"k":"waw-yeh-yaow-ee-yahng-duh","e":"I'll have the same","v":"wó yě yào yí yàng de","a":[91425,8228,0,6008]},
+{"c":"Eating out","s":"不要辣","p":["bù","yào","là"],"k":"boo-yaow-lah","e":"Not spicy, please","v":"bú yào là","a":[105661,4963,0,8228]},
+{"c":"Eating out","s":"不要冰","p":["bù","yào","bīng"],"k":"boo-yaow-beeng","e":"No ice","v":"bú yào bīng","a":[118852,5094,0,4702]},
+{"c":"Eating out","s":"少冰","p":["shǎo","bīng"],"k":"shaow-beeng","e":"Less ice","a":[128648,4702,0,4833]},
+{"c":"Eating out","s":"半糖","p":["bàn","táng"],"k":"bahn-tahng","e":"Half sugar","a":[138183,5094,0,4963]},
+{"c":"Eating out","s":"微糖","p":["wēi","táng"],"k":"way-tahng","e":"A little sugar","a":[148240,4833,0,4963]},
+{"c":"Eating out","s":"无糖","t":"無糖","p":["wú","táng"],"k":"woo-tahng","e":"No sugar","a":[158036,4833,0,4702]},
+{"c":"Eating out","s":"我不吃牛肉","p":["wǒ","bù","chī","niú","ròu"],"k":"waw-boo-chr-nyoh-roh","e":"I don't eat beef","a":[167571,7706,0,6139]},
+{"c":"Eating out","s":"我对花生过敏","t":"我對花生過敏","p":["wǒ","duì","huā","shēng","guò","mǐn"],"k":"waw-dway-hwah-shung-gwaw-meen","e":"I'm allergic to peanuts","a":[181416,9012,0,8098]},
+{"c":"Eating out","s":"可以给我水吗","t":"可以給我水嗎","p":["kě","yǐ","gěi","wǒ","shuǐ","ma"],"k":"kuh-ee-gay-waw-shway-mah","e":"Could I have some water?","a":[198526,9273,0,6008]},
+{"c":"Eating out","s":"买单","t":"買單","p":["mǎi","dān"],"k":"migh-dahn","e":"The bill, please","a":[213807,4310,0,6008]},
+{"c":"Eating out","s":"可以刷卡吗","t":"可以刷卡嗎","p":["kě","yǐ","shuā","kǎ","ma"],"k":"kuh-ee-shwah-kah-mah","e":"Can I pay by card?","v":"ké yǐ shuā kǎ ma","a":[224125,7967,0,6139]},
+{"c":"Eating out","s":"我要打包","p":["wǒ","yào","dǎ","bāo"],"k":"waw-yaow-dah-baow","e":"I'd like to take the leftovers home","a":[238231,6400,0,10841]},
+{"c":"Eating out","s":"干杯","t":"乾杯","p":["gān","bēi"],"k":"gahn-bay","e":"Cheers!","a":[255472,4571,0,3788]},
+{"c":"Out & about","s":"洗手间在哪里","t":"洗手間在哪裡","p":["xǐ","shǒu","jiān","zài","nǎ","lǐ"],"k":"shee-shoh-jyen-dzigh-nah-lee","e":"Where is the restroom?","v":"xí shǒu jiān zài ná lǐ","a":[0,9665,0,6269]},
+{"c":"Out & about","s":"怎么走","t":"怎麼走","p":["zěn","me","zǒu"],"k":"dzun-muh-dzoh","e":"Which way is it?","x":"请问，捷运站怎么走？","xt":"請問，捷運站怎麼走？","xp":"Qǐng wèn, jié yùn zhàn zěn me zǒu?","xe":"Excuse me, how do I get to the MRT station?","a":[15934,5486,12539,5224]},
+{"c":"Out & about","s":"走路要多久","p":["zǒu","lù","yào","duō","jiǔ"],"k":"dzoh-loo-yaow-dwaw-jyoh","e":"How long is it on foot?","a":[39183,8228,0,7706]},
+{"c":"Out & about","s":"我要去这里","t":"我要去這裡","p":["wǒ","yào","qù","zhè","lǐ"],"k":"waw-yaow-chew-juh-lee","e":"I want to go here (pointing at a map)","a":[55117,7184,0,6008]},
+{"c":"Out & about","s":"请在这里停","t":"請在這裡停","p":["qǐng","zài","zhè","lǐ","tíng"],"k":"cheeng-dzigh-juh-lee-teeng","e":"Please stop here","a":[68309,8490,0,4833]},
+{"c":"Out & about","s":"我要下车","t":"我要下車","p":["wǒ","yào","xià","chē"],"k":"waw-yaow-shyah-chuh","e":"I'm getting off","a":[81632,6922,0,5486]},
+{"c":"Out & about","s":"这班车到台北吗","t":"這班車到台北嗎","p":["zhè","bān","chē","dào","tái","běi","ma"],"k":"juh-bahn-chuh-daow-tigh-bay-mah","e":"Does this one go to Taipei?","a":[94040,10057,0,8882]},
+{"c":"Out & about","s":"要在哪里换车","t":"要在哪裡換車","p":["yào","zài","nǎ","lǐ","huàn","chē"],"k":"yaow-dzigh-nah-lee-hwahn-chuh","e":"Where do I change trains?","v":"yào zài ná lǐ huàn chē","a":[112979,8882,0,7967]},
+{"c":"Out & about","s":"这里有人坐吗","t":"這裡有人坐嗎","p":["zhè","lǐ","yǒu","rén","zuò","ma"],"k":"juh-lee-yoh-run-dzwaw-mah","e":"Is anyone sitting here?","v":"zhè lí yǒu rén zuò ma","a":[129828,8490,0,7445]},
+{"c":"Out & about","s":"借过","t":"借過","p":["jiè","guò"],"k":"jyeh-gwaw","e":"Excuse me, let me through","a":[145763,4441,0,8751]},
+{"c":"Out & about","s":"我要加值","p":["wǒ","yào","jiā","zhí"],"k":"waw-yaow-jyah-jr","e":"I'd like to top up my card","a":[158955,6400,0,8751]},
+{"c":"Out & about","s":"有没有无线网路","t":"有沒有無線網路","p":["yǒu","méi","yǒu","wú","xiàn","wǎng","lù"],"k":"yoh-may-yoh-woo-shyen-wahng-loo","e":"Is there Wi-Fi?","a":[174106,9926,0,4963]},
+{"c":"Out & about","s":"我只是看看","p":["wǒ","zhǐ","shì","kàn","kan"],"k":"waw-jr-shr-kahn-kahn","e":"I'm just looking","v":"wó zhǐ shì kàn kan","a":[188995,7445,0,6400]},
+{"c":"Out & about","s":"有大一点的吗","t":"有大一點的嗎","p":["yǒu","dà","yī","diǎn","de","ma"],"k":"yoh-dah-ee-dyen-duh-mah","e":"Do you have a bigger one?","v":"yǒu dà yì diǎn de ma","a":[202840,7837,0,6792]},
+{"c":"Out & about","s":"有别的颜色吗","t":"有別的顏色嗎","p":["yǒu","bié","de","yán","sè","ma"],"k":"yoh-byeh-duh-yen-suh-mah","e":"Do you have another color?","a":[217469,9012,0,6661]},
+{"c":"Out & about","s":"我要买这个","t":"我要買這個","p":["wǒ","yào","mǎi","zhè","ge"],"k":"waw-yaow-migh-juh-guh","e":"I'll take this one","a":[233142,7053,0,6661]},
+{"c":"Out & about","s":"不需要袋子","p":["bù","xū","yào","dài","zi"],"k":"boo-shew-yaow-digh-dzz","e":"I don't need a bag","a":[246856,7837,0,6661]},
+{"c":"Emergencies","s":"救命","p":["jiù","mìng"],"k":"jyoh-meeng","e":"Help! (danger)","a":[0,4571,0,3004]},
+{"c":"Emergencies","s":"请帮帮我","t":"請幫幫我","p":["qǐng","bāng","bang","wǒ"],"k":"cheeng-bahng-bahng-waw","e":"Please help me","a":[7575,6792,0,4702]},
+{"c":"Emergencies","s":"请叫救护车","t":"請叫救護車","p":["qǐng","jiào","jiù","hù","chē"],"k":"cheeng-jyaow-jyoh-hoo-chuh","e":"Please call an ambulance","a":[19069,8882,0,7837]},
+{"c":"Emergencies","s":"请叫警察","t":"請叫警察","p":["qǐng","jiào","jǐng","chá"],"k":"cheeng-jyaow-jeeng-chah","e":"Please call the police","a":[35788,7837,0,7053]},
+{"c":"Emergencies","s":"我需要医生","t":"我需要醫生","p":["wǒ","xū","yào","yī","shēng"],"k":"waw-shew-yaow-ee-shung","e":"I need a doctor","a":[50678,7575,0,5486]},
+{"c":"Emergencies","s":"这里很痛","t":"這裡很痛","p":["zhè","lǐ","hěn","tòng"],"k":"juh-lee-hun-toong","e":"It hurts here","v":"zhè lí hěn tòng","a":[63739,7053,0,4963]},
+{"c":"Emergencies","s":"我对药过敏","t":"我對藥過敏","p":["wǒ","duì","yào","guò","mǐn"],"k":"waw-dway-yaow-gwaw-meen","e":"I'm allergic to a medicine","a":[75755,7445,0,8751]},
+{"c":"Emergencies","s":"我的护照不见了","t":"我的護照不見了","p":["wǒ","de","hù","zhào","bù","jiàn","le"],"k":"waw-duh-hoo-jaow-boo-jyen-luh","e":"My passport is missing","v":"wǒ de hù zhào bú jiàn le","a":[91951,9404,0,7706]},
+{"c":"Emergencies","s":"我的钱包不见了","t":"我的錢包不見了","p":["wǒ","de","qián","bāo","bù","jiàn","le"],"k":"waw-duh-chyen-baow-boo-jyen-luh","e":"My wallet is missing","v":"wǒ de qián bāo bú jiàn le","a":[109061,10188,0,6922]},
+{"c":"Emergencies","s":"我找不到饭店","t":"我找不到飯店","p":["wǒ","zhǎo","bù","dào","fàn","diàn"],"k":"waw-jaow-boo-daow-fahn-dyen","e":"I can't find my hotel","v":"wó zhǎo bú dào fàn diàn","a":[126171,8620,0,8751]},
+{"c":"Emergencies","s":"可以借我电话吗","t":"可以借我電話嗎","p":["kě","yǐ","jiè","wǒ","diàn","huà","ma"],"k":"kuh-ee-jyeh-waw-dyen-hwah-mah","e":"May I borrow your phone?","v":"ké yǐ jiè wǒ diàn huà ma","a":[143542,9665,0,6922]},
+{"c":"Pronouns","s":"我","p":["wǒ"],"k":"waw","e":"I, me","a":[0,2482,0,3657]},
+{"c":"Pronouns","s":"你","p":["nǐ"],"k":"nee","e":"You","a":[6139,3135,0,3526]},
+{"c":"Pronouns","s":"您","p":["nín"],"k":"neen","e":"You (polite)","x":"您好，请坐。","xt":"您好，請坐。","xp":"Nín hǎo, qǐng zuò.","xe":"Hello, please have a seat.","a":[12800,3396,8882,3526]},
+{"c":"Pronouns","s":"他","p":["tā"],"k":"tah","e":"He, him","x":"他是我的同事。","xp":"Tā shì wǒ de tóng shì.","xe":"He is my coworker.","a":[28604,3526,8228,4441]},
+{"c":"Pronouns","s":"她","p":["tā"],"k":"tah","e":"She, her (sounds the same as \"he\")","x":"她是老师。","xt":"她是老師。","xp":"Tā shì lǎo shī.","xe":"She is a teacher.","a":[44799,3265,6792,4441]},
+{"c":"Pronouns","s":"我们","t":"我們","p":["wǒ","men"],"k":"waw-mun","e":"We, us","a":[59297,3918,0,4441]},
+{"c":"Pronouns","s":"你们","t":"你們","p":["nǐ","men"],"k":"nee-mun","e":"You (plural)","a":[67656,4049,0,3657]},
+{"c":"Pronouns","s":"他们","t":"他們","p":["tā","men"],"k":"tah-mun","e":"They, them","a":[75362,4049,0,4702]},
+{"c":"Pronouns","s":"自己","p":["zì","jǐ"],"k":"dzz-jee","e":"Oneself","x":"我自己做。","xp":"Wǒ zì jǐ zuò.","xe":"I'll do it myself.","a":[84113,4702,6008,4702]},
+{"c":"Pronouns","s":"别人","t":"別人","p":["bié","rén"],"k":"byeh-run","e":"Other people, someone else","a":[99525,4441,0,9404]},
+{"c":"Pronouns","s":"大家","p":["dà","jiā"],"k":"dah-jyah","e":"Everyone","x":"大家好！","xp":"Dà jiā hǎo!","xe":"Hello everyone!","a":[113370,4310,5486,4441]},
+{"c":"Pronouns","s":"谁","t":"誰","p":["shéi"],"k":"shay","e":"Who? (also said shuí, as in the recording)","x":"这是谁？","xt":"這是誰？","xp":"Zhè shì shéi?","xe":"Who is this?","a":[127607,4049,5747,2873]},
+{"c":"Pronouns","s":"什么","t":"什麼","p":["shén","me"],"k":"shun-muh","e":"What?","x":"你叫什么名字？","xt":"你叫什麼名字？","xp":"Nǐ jiào shén me míng zi?","xe":"What's your name?","a":[140276,4310,8490,2743]},
+{"c":"Pronouns","s":"哪","p":["nǎ"],"k":"nah","e":"Which?","x":"你是哪国人？","xt":"你是哪國人？","xp":"Nǐ shì nǎ guó rén?","xe":"Which country are you from?","a":[155819,3135,7837,3135]},
+{"c":"Pronouns","s":"哪里","t":"哪裡","p":["nǎ","lǐ"],"k":"nah-lee","e":"Where?","v":"ná lǐ","x":"你要去哪里？","xt":"你要去哪裡？","xp":"Nǐ yào qù nǎ lǐ?","xe":"Where are you going?","a":[169926,4441,7445,3396]},
+{"c":"Numbers","s":"零","p":["líng"],"k":"leeng","e":"Zero","a":[0,2743,0,3788]},
+{"c":"Numbers","s":"一","p":["yī"],"k":"ee","e":"One","a":[6531,3004,0,3526]},
+{"c":"Numbers","s":"二","p":["èr"],"k":"ar","e":"Two","a":[13061,3396,0,3004]},
+{"c":"Numbers","s":"三","p":["sān"],"k":"sahn","e":"Three","a":[19461,3396,0,3396]},
+{"c":"Numbers","s":"四","p":["sì"],"k":"szz","e":"Four","a":[26253,3396,0,3135]},
+{"c":"Numbers","s":"五","p":["wǔ"],"k":"woo","e":"Five","a":[32784,2873,0,3657]},
+{"c":"Numbers","s":"六","p":["liù"],"k":"lyoh","e":"Six","a":[39314,3265,0,3004]},
+{"c":"Numbers","s":"七","p":["qī"],"k":"chee","e":"Seven","a":[45583,3788,0,3265]},
+{"c":"Numbers","s":"八","p":["bā"],"k":"bah","e":"Eight","a":[52636,3004,0,3265]},
+{"c":"Numbers","s":"九","p":["jiǔ"],"k":"jyoh","e":"Nine","a":[58905,3526,0,3526]},
+{"c":"Numbers","s":"十","p":["shí"],"k":"shr","e":"Ten","a":[65957,3526,0,4049]},
+{"c":"Numbers","s":"二十","p":["èr","shí"],"k":"ar-shr","e":"Twenty","a":[73532,4702,0,3396]},
+{"c":"Numbers","s":"百","p":["bǎi"],"k":"bigh","e":"Hundred","x":"一百块。","xt":"一百塊。","xp":"Yī bǎi kuài.","xe":"One hundred dollars.","a":[81630,3396,5747,3918]},
+{"c":"Numbers","s":"千","p":["qiān"],"k":"chyen","e":"Thousand","x":"三千块。","xt":"三千塊。","xp":"Sān qiān kuài.","xe":"Three thousand dollars.","a":[94691,3526,6269,3396]},
+{"c":"Numbers","s":"万","t":"萬","p":["wàn"],"k":"wahn","e":"Ten thousand","x":"两万块。","xt":"兩萬塊。","xp":"Liǎng wàn kuài.","xe":"Twenty thousand dollars.","a":[107882,2612,6400,5355]},
+{"c":"Numbers","s":"两","t":"兩","p":["liǎng"],"k":"lyahng","e":"Two (when counting things)","x":"两个人。","xt":"兩個人。","xp":"Liǎng ge rén.","xe":"Two people.","a":[122249,3526,5747,3004]},
+{"c":"Numbers","s":"多少","p":["duō","shǎo"],"k":"dwaw-shaow","e":"How many? How much?","x":"多少钱？","xt":"多少錢？","xp":"Duō shǎo qián?","xe":"How much money?","a":[134526,4441,5747,7445]},
+{"c":"Numbers","s":"几个","t":"幾個","p":["jǐ","ge"],"k":"jee-guh","e":"How many? (small number expected)","x":"你家有几个人？","xt":"你家有幾個人？","xp":"Nǐ jiā yǒu jǐ ge rén?","xe":"How many people are in your family?","a":[152159,4702,8620,3918]},
+{"c":"Numbers","s":"块","t":"塊","p":["kuài"],"k":"kwigh","e":"Dollar, unit of money","x":"这个五十块。","xt":"這個五十塊。","xp":"Zhè ge wǔ shí kuài.","xe":"This one is fifty dollars.","a":[169399,3657,7314,7837]},
+{"c":"Numbers","s":"一共","p":["yī","gòng"],"k":"ee-goong","e":"Altogether, in total","v":"yí gòng","x":"一共多少钱？","xt":"一共多少錢？","xp":"Yī gòng duō shǎo qián?","xe":"How much in total?","a":[188207,4310,8359,7706]},
+{"c":"Numbers","s":"二十多个","t":"二十多個","p":["èr","shí","duō","ge"],"k":"ar-shr-dwaw-guh","e":"More than twenty","x":"二十多个人。","xt":"二十多個人。","xp":"Èr shí duō ge rén.","xe":"More than twenty people.","a":[208582,6400,7314,6008]},
+{"c":"Family","s":"爸爸","p":["bà","ba"],"k":"bah-bah","e":"Dad","a":[0,4310,0,3265]},
+{"c":"Family","s":"妈妈","t":"媽媽","p":["mā","ma"],"k":"mah-mah","e":"Mom","a":[7575,4441,0,3788]},
+{"c":"Family","s":"哥哥","p":["gē","ge"],"k":"guh-guh","e":"Older brother","a":[15804,4179,0,4963]},
+{"c":"Family","s":"姐姐","p":["jiě","jie"],"k":"jyeh-jyeh","e":"Older sister","a":[24946,4049,0,5355]},
+{"c":"Family","s":"弟弟","p":["dì","di"],"k":"dee-dee","e":"Younger brother","a":[34350,4310,0,5094]},
+{"c":"Family","s":"妹妹","p":["mèi","mei"],"k":"may-may","e":"Younger sister","a":[43754,4441,0,5224]},
+{"c":"Family","s":"爷爷","t":"爺爺","p":["yé","ye"],"k":"yeh-yeh","e":"Grandfather (dad's side)","a":[53419,4571,0,4963]},
+{"c":"Family","s":"奶奶","p":["nǎi","nai"],"k":"nigh-nigh","e":"Grandmother (dad's side)","a":[62953,4702,0,4310]},
+{"c":"Family","s":"外公","p":["wài","gōng"],"k":"why-goong","e":"Grandfather (mom's side)","a":[71965,4571,0,4571]},
+{"c":"Family","s":"外婆","p":["wài","pó"],"k":"why-pwaw","e":"Grandmother (mom's side)","a":[81107,4833,0,4833]},
+{"c":"Family","s":"兄弟","p":["xiōng","dì"],"k":"shyoong-dee","e":"Brothers","a":[90773,4833,0,3526]},
+{"c":"Family","s":"姐妹","p":["jiě","mèi"],"k":"jyeh-may","e":"Sisters","a":[99132,4571,0,4049]},
+{"c":"Family","s":"独生子","t":"獨生子","p":["dú","shēng","zǐ"],"k":"doo-shung-dzz","e":"Only child (son)","x":"我是独生子。","xt":"我是獨生子。","xp":"Wǒ shì dú shēng zǐ.","xe":"I'm an only child.","a":[107752,5877,7967,5224]},
+{"c":"Family","s":"独生女","t":"獨生女","p":["dú","shēng","nǚ"],"k":"doo-shung-new","e":"Only child (daughter)","x":"她是独生女。","xt":"她是獨生女。","xp":"Tā shì dú shēng nǚ.","xe":"She's an only child.","a":[126820,5877,7706,5355]},
+{"c":"Family","s":"女朋友","p":["nǚ","péng","you"],"k":"new-pung-yoh","e":"Girlfriend","a":[145758,5616,0,4179]},
+{"c":"Family","s":"男朋友","p":["nán","péng","you"],"k":"nahn-pung-yoh","e":"Boyfriend","a":[155553,6008,0,4441]},
+{"c":"Family","s":"太太","p":["tài","tai"],"k":"tigh-tigh","e":"Wife, Mrs.","a":[166002,4833,0,7184]},
+{"c":"Family","s":"先生","p":["xiān","sheng"],"k":"shyen-shung","e":"Husband, Mr.","a":[178019,4833,0,6008]},
+{"c":"Family","s":"父母","p":["fù","mǔ"],"k":"foo-moo","e":"Parents","a":[188860,4702,0,3526]},
+{"c":"Family","s":"父亲","t":"父親","p":["fù","qin"],"k":"foo-cheen","e":"Father (formal)","a":[197088,4963,0,3526]},
+{"c":"Family","s":"母亲","t":"母親","p":["mǔ","qin"],"k":"moo-cheen","e":"Mother (formal)","a":[205577,4833,0,3265]},
+{"c":"Family","s":"朋友","p":["péng","you"],"k":"pung-yoh","e":"Friend","x":"他是我的好朋友。","xp":"Tā shì wǒ de hǎo péng you.","xe":"He's a good friend of mine.","a":[213675,4571,9273,3526]},
+{"c":"Family","s":"同学","t":"同學","p":["tóng","xué"],"k":"toong-shyweh","e":"Classmate","a":[231045,4963,0,4310]},
+{"c":"Family","s":"同事","p":["tóng","shì"],"k":"toong-shr","e":"Coworker","a":[240318,4571,0,3657]},
+{"c":"Family","s":"小姐","p":["xiǎo","jiě"],"k":"shyaow-jyeh","e":"Miss (in Taiwan, also used to call a waitress)","v":"xiáo jiě","x":"小姐，我要菜单。","xt":"小姐，我要菜單。","xp":"Xiǎo jiě, wǒ yào cài dān.","xe":"Miss, I'd like the menu.","a":[248546,5486,10971,3918]},
+{"c":"Family","s":"家人","p":["jiā","rén"],"k":"jyah-run","e":"Family members","a":[268921,4441,0,5486]},
+{"c":"Food & drink","s":"咖啡","p":["kā","fēi"],"k":"kah-fay","e":"Coffee","x":"我要一杯咖啡。","xp":"Wǒ yào yī bēi kā fēi.","xe":"I'd like a coffee.","a":[0,4963,8490,3657]},
+{"c":"Food & drink","s":"黑咖啡","p":["hēi","kā","fēi"],"k":"hay-kah-fay","e":"Black coffee","a":[17110,6530,0,4833]},
+{"c":"Food & drink","s":"拿铁","t":"拿鐵","p":["ná","tiě"],"k":"nah-tyeh","e":"Latte","a":[28473,4833,0,4049]},
+{"c":"Food & drink","s":"茶","p":["chá"],"k":"chah","e":"Tea","x":"我喜欢喝茶。","xt":"我喜歡喝茶。","xp":"Wǒ xǐ huan hē chá.","xe":"I like drinking tea.","a":[37355,3657,8228,2612]},
+{"c":"Food & drink","s":"绿茶","t":"綠茶","p":["lǜ","chá"],"k":"lew-chah","e":"Green tea","a":[51852,5224,0,4571]},
+{"c":"Food & drink","s":"红茶","t":"紅茶","p":["hóng","chá"],"k":"hoong-chah","e":"Black tea","a":[61647,5094,0,4571]},
+{"c":"Food & drink","s":"乌龙茶","t":"烏龍茶","p":["wū","lóng","chá"],"k":"woo-loong-chah","e":"Oolong tea","a":[71312,6139,0,5486]},
+{"c":"Food & drink","s":"珍珠奶茶","p":["zhēn","zhū","nǎi","chá"],"k":"jun-joo-nigh-chah","e":"Bubble tea, boba","a":[82937,7314,0,6922]},
+{"c":"Food & drink","s":"啤酒","p":["pí","jiǔ"],"k":"pee-jyoh","e":"Beer","a":[97173,5224,0,3526]},
+{"c":"Food & drink","s":"红酒","t":"紅酒","p":["hóng","jiǔ"],"k":"hoong-jyoh","e":"Red wine","a":[105923,5224,0,5224]},
+{"c":"Food & drink","s":"白酒","p":["bái","jiǔ"],"k":"bigh-jyoh","e":"Baijiu (clear liquor)","a":[116371,4963,0,4179]},
+{"c":"Food & drink","s":"牛肉面","t":"牛肉麵","p":["niú","ròu","miàn"],"k":"nyoh-roh-myen","e":"Beef noodle soup","x":"我想吃牛肉面。","xt":"我想吃牛肉麵。","xp":"Wǒ xiǎng chī niú ròu miàn.","xe":"I want to eat beef noodle soup.","a":[125513,5486,9273,6139]},
+{"c":"Food & drink","s":"小笼包","t":"小籠包","p":["xiǎo","lóng","bāo"],"k":"shyaow-loong-baow","e":"Soup dumplings","a":[146411,6008,0,5877]},
+{"c":"Food & drink","s":"包子","p":["bāo","zi"],"k":"baow-dzz","e":"Steamed bun","a":[158296,4179,0,4963]},
+{"c":"Food & drink","s":"煎饺","t":"煎餃","p":["jiān","jiǎo"],"k":"jyen-jyaow","e":"Potstickers, fried dumplings","a":[167438,5616,0,9535]},
+{"c":"Food & drink","s":"臭豆腐","p":["chòu","dòu","fu"],"k":"choh-doh-foo","e":"Stinky tofu","a":[182589,6400,0,5486]},
+{"c":"Food & drink","s":"葱油饼","t":"蔥油餅","p":["cōng","yóu","bǐng"],"k":"tsoong-yoh-beeng","e":"Scallion pancake","a":[194475,6530,0,6922]},
+{"c":"Food & drink","s":"蛋糕","p":["dàn","gāo"],"k":"dahn-gaow","e":"Cake","a":[207927,4310,0,3135]},
+{"c":"Food & drink","s":"甜点","t":"甜點","p":["tián","diǎn"],"k":"tyen-dyen","e":"Dessert","a":[215372,5355,0,3918]},
+{"c":"Food & drink","s":"饭","t":"飯","p":["fàn"],"k":"fahn","e":"Cooked rice, meal","a":[224645,3265,0,7184]},
+{"c":"Food & drink","s":"炒饭","t":"炒飯","p":["chǎo","fàn"],"k":"chaow-fahn","e":"Fried rice","a":[235094,4571,0,5616]},
+{"c":"Food & drink","s":"汤","t":"湯","p":["tāng"],"k":"tahng","e":"Soup, broth","a":[245281,3657,0,5486]},
+{"c":"Food & drink","s":"面条","t":"麵條","p":["miàn","tiáo"],"k":"myen-tyaow","e":"Noodles","a":[254424,5094,0,4310]},
+{"c":"Food & drink","s":"面包","t":"麵包","p":["miàn","bāo"],"k":"myen-baow","e":"Bread","a":[263828,4702,0,3396]},
+{"c":"Food & drink","s":"三明治","p":["sān","míng","zhì"],"k":"sahn-meeng-jr","e":"Sandwich","a":[271926,5616,0,4310]},
+{"c":"Food & drink","s":"牛排","p":["niú","pái"],"k":"nyoh-pigh","e":"Steak","a":[281852,5094,0,3526]},
+{"c":"Food & drink","s":"烤肉","p":["kǎo","ròu"],"k":"kaow-roh","e":"Barbecue","a":[290472,4571,0,4310]},
+{"c":"Food & drink","s":"辣","p":["là"],"k":"lah","e":"Spicy","x":"有一点辣。","xt":"有一點辣。","xp":"Yǒu yī diǎn là.","xe":"It's a little spicy.","a":[299353,2873,6530,3788]},
+{"c":"Food & drink","s":"甜","p":["tián"],"k":"tyen","e":"Sweet","a":[312544,3788,0,3396]},
+{"c":"Food & drink","s":"咸","t":"鹹","p":["xián"],"k":"shyen","e":"Salty","a":[319728,3788,0,3526]},
+{"c":"Food & drink","s":"香","p":["xiāng"],"k":"shyahng","e":"Fragrant, smells good","x":"这杯咖啡很香。","xt":"這杯咖啡很香。","xp":"Zhè bēi kā fēi hěn xiāng.","xe":"This coffee smells great.","a":[327042,3657,9926,8359]},
+{"c":"Food & drink","s":"好吃","p":["hǎo","chī"],"k":"haow-chr","e":"Delicious (food)","x":"这个很好吃！","xt":"這個很好吃！","xp":"Zhè ge hěn hǎo chī!","xe":"This is delicious!","a":[348984,4571,7837,4179]},
+{"c":"Food & drink","s":"难吃","t":"難吃","p":["nán","chī"],"k":"nahn-chr","e":"Tastes bad","a":[365571,4702,0,6139]},
+{"c":"Food & drink","s":"好喝","p":["hǎo","hē"],"k":"haow-huh","e":"Tastes good (drink)","a":[376412,4571,0,5486]},
+{"c":"Food & drink","s":"外带","t":"外帶","p":["wài","dài"],"k":"why-digh","e":"Take-out","x":"我要外带。","xt":"我要外帶。","xp":"Wǒ yào wài dài.","xe":"I'd like it to go.","a":[386469,4441,5877,4049]},
+{"c":"Food & drink","s":"内用","t":"內用","p":["nèi","yòng"],"k":"nay-yoong","e":"For here, dine in","x":"内用还是外带？","xt":"內用還是外帶？","xp":"Nèi yòng hái shì wài dài?","xe":"For here or to go?","a":[400836,4441,8882,7053]},
+{"c":"Food & drink","s":"菜单","t":"菜單","p":["cài","dān"],"k":"tsigh-dahn","e":"Menu","x":"请给我菜单。","xt":"請給我菜單。","xp":"Qǐng gěi wǒ cài dān.","xe":"Please give me the menu.","a":[421212,4702,7184,3788]},
+{"c":"Food & drink","s":"点菜","t":"點菜","p":["diǎn","cài"],"k":"dyen-tsigh","e":"To order food","x":"我们可以点菜吗？","xt":"我們可以點菜嗎？","xp":"Wǒ men kě yǐ diǎn cài ma?","xe":"Can we order?","a":[436886,4702,9796,4571]},
+{"c":"Food & drink","s":"吃素","p":["chī","sù"],"k":"chr-soo","e":"To be vegetarian","x":"我吃素。","xp":"Wǒ chī sù.","xe":"I'm vegetarian.","a":[455955,4833,5616,6269]},
+{"c":"Food & drink","s":"饱","t":"飽","p":["bǎo"],"k":"baow","e":"Full (from eating)","x":"我吃饱了。","xt":"我吃飽了。","xp":"Wǒ chī bǎo le.","xe":"I'm full.","a":[472673,3265,7053,2873]},
+{"c":"Food & drink","s":"饿","t":"餓","p":["è"],"k":"uh","e":"Hungry","x":"我饿了。","xt":"我餓了。","xp":"Wǒ è le.","xe":"I'm hungry.","a":[485864,3135,5094,3788]},
+{"c":"Food & drink","s":"早饭","t":"早飯","p":["zǎo","fàn"],"k":"dzaow-fahn","e":"Breakfast","a":[497881,4702,0,4441]},
+{"c":"Food & drink","s":"午饭","t":"午飯","p":["wǔ","fàn"],"k":"woo-fahn","e":"Lunch","a":[507024,4571,0,3396]},
+{"c":"Food & drink","s":"晚饭","t":"晚飯","p":["wǎn","fàn"],"k":"wahn-fahn","e":"Dinner","a":[514991,4310,0,3004]},
+{"c":"Food & drink","s":"小吃","p":["xiǎo","chī"],"k":"shyaow-chr","e":"Snack, street food","x":"你喜欢台湾小吃吗？","xt":"你喜歡台灣小吃嗎？","xp":"Nǐ xǐ huan tái wān xiǎo chī ma?","xe":"Do you like Taiwanese street food?","a":[522305,4833,11755,7967]},
+{"c":"Meat & protein","s":"牛肉","p":["niú","ròu"],"k":"nyoh-roh","e":"Beef","a":[0,4179,0,3526]},
+{"c":"Meat & protein","s":"猪肉","t":"豬肉","p":["zhū","ròu"],"k":"joo-roh","e":"Pork","a":[7705,4310,0,3396]},
+{"c":"Meat & protein","s":"鸡肉","t":"雞肉","p":["jī","ròu"],"k":"jee-roh","e":"Chicken","a":[15411,4049,0,3526]},
+{"c":"Meat & protein","s":"羊肉","p":["yáng","ròu"],"k":"yahng-roh","e":"Lamb, mutton","a":[22986,4179,0,6530]},
+{"c":"Meat & protein","s":"鱼","t":"魚","p":["yú"],"k":"yew","e":"Fish","a":[33695,3004,0,3657]},
+{"c":"Meat & protein","s":"虾","t":"蝦","p":["xiā"],"k":"shyah","e":"Shrimp","a":[40356,3526,0,3004]},
+{"c":"Meat & protein","s":"蛋","p":["dàn"],"k":"dahn","e":"Egg","x":"番茄炒蛋。","xp":"Fān qié chǎo dàn.","xe":"Tomato and egg stir-fry.","a":[46886,3265,7053,3265]},
+{"c":"Meat & protein","s":"豆腐","p":["dòu","fu"],"k":"doh-foo","e":"Tofu","x":"麻婆豆腐。","xp":"Má pó dòu fu.","xe":"Mapo tofu.","a":[60469,5094,7314,3788]},
+{"c":"Fruit","s":"水果","p":["shuǐ","guǒ"],"k":"shway-gwaw","e":"Fruit","v":"shuí guǒ","a":[0,4833,0,2873]},
+{"c":"Fruit","s":"芒果","p":["máng","guǒ"],"k":"mahng-gwaw","e":"Mango","a":[7706,4702,0,4049]},
+{"c":"Fruit","s":"香蕉","p":["xiāng","jiāo"],"k":"shyahng-jyaow","e":"Banana","a":[16457,4833,0,3526]},
+{"c":"Fruit","s":"草莓","p":["cǎo","méi"],"k":"tsaow-may","e":"Strawberry","a":[24816,4702,0,4571]},
+{"c":"Fruit","s":"西瓜","p":["xī","guā"],"k":"shee-gwah","e":"Watermelon","a":[34089,4702,0,4702]},
+{"c":"Fruit","s":"柳橙","p":["liǔ","chéng"],"k":"lyoh-chung","e":"Orange (fruit)","a":[43493,4963,0,4049]},
+{"c":"Fruit","s":"凤梨","t":"鳳梨","p":["fèng","lí"],"k":"fung-lee","e":"Pineapple","x":"我要买凤梨酥。","xt":"我要買鳳梨酥。","xp":"Wǒ yào mǎi fèng lí sū.","xe":"I want to buy pineapple cakes.","a":[52505,4833,8751,3657]},
+{"c":"Fruit","s":"果汁","p":["guǒ","zhī"],"k":"gwaw-jr","e":"Juice","a":[69746,4179,0,3657]},
+{"c":"Verbs","s":"喜欢","t":"喜歡","p":["xǐ","huan"],"k":"shee-hwahn","e":"To like","x":"我喜欢喝茶。","xt":"我喜歡喝茶。","xp":"Wǒ xǐ huan hē chá.","xe":"I like drinking tea.","a":[0,4702,8228,3657]},
+{"c":"Verbs","s":"要","p":["yào"],"k":"yaow","e":"To want","x":"你要喝茶吗？","xt":"你要喝茶嗎？","xp":"Nǐ yào hē chá ma?","xe":"Do you want some tea?","a":[16587,3004,7445,3526]},
+{"c":"Verbs","s":"想","p":["xiǎng"],"k":"shyahng","e":"To want to, to think, to miss","x":"我想吃面。","xt":"我想吃麵。","xp":"Wǒ xiǎng chī miàn.","xe":"I want to eat noodles.","a":[30562,3657,6792,9665]},
+{"c":"Verbs","s":"吃","p":["chī"],"k":"chr","e":"To eat","a":[50676,3396,0,2743]},
+{"c":"Verbs","s":"喝","p":["hē"],"k":"huh","e":"To drink","a":[56815,3396,0,3526]},
+{"c":"Verbs","s":"去","p":["qù"],"k":"chew","e":"To go","x":"我要去学校。","xt":"我要去學校。","xp":"Wǒ yào qù xué xiào.","xe":"I'm going to school.","a":[63737,3396,7837,3657]},
+{"c":"Verbs","s":"来","t":"來","p":["lái"],"k":"ligh","e":"To come","x":"你要来吗？","xt":"你要來嗎？","xp":"Nǐ yào lái ma?","xe":"Are you coming?","a":[78627,3265,6008,3918]},
+{"c":"Verbs","s":"到","p":["dào"],"k":"daow","e":"To arrive","x":"我到家了。","xp":"Wǒ dào jiā le.","xe":"I've arrived home.","a":[91818,3004,6139,3918]},
+{"c":"Verbs","s":"回家","p":["huí","jiā"],"k":"hway-jyah","e":"To go home","x":"我想回家。","xp":"Wǒ xiǎng huí jiā.","xe":"I want to go home.","a":[104879,4310,6661,4833]},
+{"c":"Verbs","s":"看","p":["kàn"],"k":"kahn","e":"To look, to watch, to read","a":[120683,3526,0,9143]},
+{"c":"Verbs","s":"买","t":"買","p":["mǎi"],"k":"migh","e":"To buy (dipping tone)","x":"我想买这个。","xt":"我想買這個。","xp":"Wǒ xiǎng mǎi zhè ge.","xe":"I want to buy this.","a":[133352,3396,7445,4049]},
+{"c":"Verbs","s":"卖","t":"賣","p":["mài"],"k":"migh","e":"To sell (falling tone)","x":"你们卖咖啡吗？","xt":"你們賣咖啡嗎？","xp":"Nǐ men mài kā fēi ma?","xe":"Do you sell coffee?","a":[148242,3135,9143,4179]},
+{"c":"Verbs","s":"说","t":"說","p":["shuō"],"k":"shwaw","e":"To say, to speak","x":"请说慢一点。","xt":"請說慢一點。","xp":"Qǐng shuō màn yī diǎn.","xe":"Please speak more slowly.","a":[164699,3526,8490,6792]},
+{"c":"Verbs","s":"问","t":"問","p":["wèn"],"k":"wun","e":"To ask","x":"我可以问你吗？","xt":"我可以問你嗎？","xp":"Wǒ kě yǐ wèn nǐ ma?","xe":"Can I ask you?","a":[183507,3135,8098,4179]},
+{"c":"Verbs","s":"告诉","t":"告訴","p":["gào","su"],"k":"gaow-soo","e":"To tell","x":"我告诉你。","xt":"我告訴你。","xp":"Wǒ gào su nǐ.","xe":"I'll tell you.","a":[198919,4310,6269,3657]},
+{"c":"Verbs","s":"知道","p":["zhī","dào"],"k":"jr-daow","e":"To know (a fact)","x":"我不知道。","xp":"Wǒ bù zhī dào.","xe":"I don't know.","a":[213155,4441,6139,3396]},
+{"c":"Verbs","s":"认识","t":"認識","p":["rèn","shi"],"k":"run-shr","e":"To know (a person)","x":"我认识他。","xt":"我認識他。","xp":"Wǒ rèn shi tā.","xe":"I know him.","a":[227131,4571,6922,3396]},
+{"c":"Verbs","s":"有","p":["yǒu"],"k":"yoh","e":"To have","x":"我有一个问题。","xt":"我有一個問題。","xp":"Wǒ yǒu yī ge wèn tí.","xe":"I have a question.","a":[242020,3135,8490,4049]},
+{"c":"Verbs","s":"没有","t":"沒有","p":["méi","yǒu"],"k":"may-yoh","e":"To not have","x":"我没有钱。","xt":"我沒有錢。","xp":"Wǒ méi yǒu qián.","xe":"I don't have money.","a":[257694,4179,6400,4963]},
+{"c":"Verbs","s":"住","p":["zhù"],"k":"joo","e":"To live, to stay","x":"我住在这里。","xt":"我住在這裡。","xp":"Wǒ zhù zài zhè lǐ.","xe":"I live here.","a":[273236,3135,6792,6661]},
+{"c":"Verbs","s":"坐","p":["zuò"],"k":"dzwaw","e":"To sit, to ride","x":"请坐。","xt":"請坐。","xp":"Qǐng zuò.","xe":"Please sit.","a":[289824,3265,4571,6661]},
+{"c":"Verbs","s":"做","p":["zuò"],"k":"dzwaw","e":"To do, to make","x":"你在做什么？","xt":"你在做什麼？","xp":"Nǐ zài zuò shén me?","xe":"What are you doing?","a":[304321,3265,7184,5355]},
+{"c":"Verbs","s":"开","t":"開","p":["kāi"],"k":"kigh","e":"To open, to drive","x":"请开门。","xt":"請開門。","xp":"Qǐng kāi mén.","xe":"Please open the door.","a":[320125,3657,6530,7314]},
+{"c":"Verbs","s":"开始","t":"開始","p":["kāi","shǐ"],"k":"kigh-shr","e":"To start","a":[337626,4702,0,4310]},
+{"c":"Verbs","s":"觉得","t":"覺得","p":["jué","de"],"k":"jyweh-duh","e":"To think, to feel","x":"我觉得很好。","xt":"我覺得很好。","xp":"Wǒ jué de hěn hǎo.","xe":"I think it's good.","a":[346638,4179,7314,6139]},
+{"c":"Verbs","s":"学","t":"學","p":["xué"],"k":"shyweh","e":"To study, to learn","x":"我在学中文。","xt":"我在學中文。","xp":"Wǒ zài xué zhōng wén.","xe":"I'm learning Chinese.","a":[364270,3657,7706,7053]},
+{"c":"Verbs","s":"教书","t":"教書","p":["jiāo","shū"],"k":"jyaow-shoo","e":"To teach","x":"她在大学教书。","xt":"她在大學教書。","xp":"Tā zài dà xué jiāo shū.","xe":"She teaches at a university.","a":[382686,4571,8228,3918]},
+{"c":"Verbs","s":"能","p":["néng"],"k":"nung","e":"Can (able to)","x":"你能来吗？","xt":"你能來嗎？","xp":"Nǐ néng lái ma?","xe":"Are you able to come?","a":[399403,3265,6530,3526]},
+{"c":"Verbs","s":"可以","p":["kě","yǐ"],"k":"kuh-ee","e":"May, can (permission)","v":"ké yǐ","x":"我可以坐这里吗？","xt":"我可以坐這裡嗎？","xp":"Wǒ kě yǐ zuò zhè lǐ ma?","xe":"May I sit here?","a":[412724,4049,8751,5747]},
+{"c":"Verbs","s":"会","t":"會","p":["huì"],"k":"hway","e":"Can (learned skill)","x":"我会说一点中文。","xt":"我會說一點中文。","xp":"Wǒ huì shuō yī diǎn zhōng wén.","xe":"I can speak a little Chinese.","a":[431271,3657,9796,3657]},
+{"c":"Verbs","s":"得去","p":["děi","qù"],"k":"day-chew","e":"Have to go","x":"我得去上课。","xt":"我得去上課。","xp":"Wǒ děi qù shàng kè.","xe":"I have to go to class.","a":[448381,4441,7706,4310]},
+{"c":"Verbs","s":"必须","t":"必須","p":["bì","xū"],"k":"bee-shew","e":"Must","a":[464838,4441,0,3396]},
+{"c":"Verbs","s":"等","p":["děng"],"k":"dung","e":"To wait","x":"请等一下。","xt":"請等一下。","xp":"Qǐng děng yī xià.","xe":"Please wait a moment.","a":[472675,3004,6792,4179]},
+{"c":"Verbs","s":"帮忙","t":"幫忙","p":["bāng","máng"],"k":"bahng-mahng","e":"To help","x":"你需要帮忙吗？","xt":"你需要幫忙嗎？","xp":"Nǐ xū yào bāng máng ma?","xe":"Do you need help?","a":[486650,4441,8490,3526]},
+{"c":"Verbs","s":"找","p":["zhǎo"],"k":"jaow","e":"To look for","x":"我在找工作。","xp":"Wǒ zài zhǎo gōng zuò.","xe":"I'm looking for a job.","a":[503107,3657,7314,4441]},
+{"c":"Verbs","s":"带","t":"帶","p":["dài"],"k":"digh","e":"To bring, to take along","x":"我带女朋友去吃面。","xt":"我帶女朋友去吃麵。","xp":"Wǒ dài nǚ péng you qù chī miàn.","xe":"I'm taking my girlfriend for noodles.","a":[518519,3135,11755,6661]},
+{"c":"Verbs","s":"给","t":"給","p":["gěi"],"k":"gay","e":"To give","x":"请给我水。","xt":"請給我水。","xp":"Qǐng gěi wǒ shuǐ.","xe":"Please give me water.","a":[540070,3004,7706,4179]},
+{"c":"Verbs","s":"送","p":["sòng"],"k":"soong","e":"To give as a gift, to send","x":"我送你一个礼物。","xt":"我送你一個禮物。","xp":"Wǒ sòng nǐ yī ge lǐ wù.","xe":"I'm giving you a gift.","a":[554959,3526,8620,9665]},
+{"c":"Verbs","s":"租","p":["zū"],"k":"dzoo","e":"To rent","x":"我想租车。","xt":"我想租車。","xp":"Wǒ xiǎng zū chē.","xe":"I want to rent a car.","a":[576770,3265,6792,3788]},
+{"c":"Verbs","s":"付钱","t":"付錢","p":["fù","qián"],"k":"foo-chyen","e":"To pay","x":"我来付钱。","xt":"我來付錢。","xp":"Wǒ lái fù qián.","xe":"I'll pay.","a":[590615,5094,6792,4049]},
+{"c":"Verbs","s":"收到","p":["shōu","dào"],"k":"shoh-daow","e":"To receive","x":"我收到礼物了。","xt":"我收到禮物了。","xp":"Wǒ shōu dào lǐ wù le.","xe":"I received the gift.","a":[606550,4571,8228,4833]},
+{"c":"Verbs","s":"记得","t":"記得","p":["jì","de"],"k":"jee-duh","e":"To remember","x":"你记得我吗？","xt":"你記得我嗎？","xp":"Nǐ jì de wǒ ma?","xe":"Do you remember me?","a":[624182,4049,7053,4179]},
+{"c":"Verbs","s":"忘了","p":["wàng","le"],"k":"wahng-luh","e":"Forgot","x":"对不起，我忘了。","xt":"對不起，我忘了。","xp":"Duì bu qǐ, wǒ wàng le.","xe":"Sorry, I forgot.","a":[639463,4310,9404,3396]},
+{"c":"Verbs","s":"怕","p":["pà"],"k":"pah","e":"To be afraid of","x":"我怕冷。","xp":"Wǒ pà lěng.","xe":"I can't stand the cold.","a":[656573,3526,6008,5486]},
+{"c":"Verbs","s":"讨厌","t":"討厭","p":["tǎo","yàn"],"k":"taow-yen","e":"To dislike, to hate","a":[671593,4833,0,7706]},
+{"c":"Verbs","s":"陪","p":["péi"],"k":"pay","e":"To accompany","x":"你可以陪我去吗？","xt":"你可以陪我去嗎？","xp":"Nǐ kě yǐ péi wǒ qù ma?","xe":"Can you go with me?","a":[684132,3396,9143,4571]},
+{"c":"Verbs","s":"准备","t":"準備","p":["zhǔn","bèi"],"k":"jwun-bay","e":"To prepare","x":"我准备好了。","xt":"我準備好了。","xp":"Wǒ zhǔn bèi hǎo le.","xe":"I'm ready.","a":[701242,4441,7314,4310]},
+{"c":"Verbs","s":"决定","t":"決定","p":["jué","dìng"],"k":"jyweh-deeng","e":"To decide","x":"我还没决定。","xt":"我還沒決定。","xp":"Wǒ hái méi jué dìng.","xe":"I haven't decided yet.","a":[717307,4571,7837,4833]},
+{"c":"Verbs","s":"打算","p":["dǎ","suàn"],"k":"dah-swahn","e":"To plan to","x":"你打算做什么？","xt":"你打算做什麼？","xp":"Nǐ dǎ suàn zuò shén me?","xe":"What do you plan to do?","a":[734548,4441,7837,5355]},
+{"c":"Verbs","s":"打电话","t":"打電話","p":["dǎ","diàn","huà"],"k":"dah-dyen-hwah","e":"To make a phone call","x":"请给我打电话。","xt":"請給我打電話。","xp":"Qǐng gěi wǒ dǎ diàn huà.","xe":"Please call me.","a":[752181,5747,9535,6922]},
+{"c":"Verbs","s":"走","p":["zǒu"],"k":"dzoh","e":"To walk, to leave","x":"我们走吧。","xt":"我們走吧。","xp":"Wǒ men zǒu ba.","xe":"Let's go.","a":[774385,3396,6008,6792]},
+{"c":"Verbs","s":"穿","p":["chuān"],"k":"chwahn","e":"To wear (clothes)","x":"你今天穿红色的衣服。","xt":"你今天穿紅色的衣服。","xp":"Nǐ jīn tiān chuān hóng sè de yī fu.","xe":"You're wearing red today.","a":[790581,4049,12669,3788]},
+{"c":"Verbs","s":"打开","t":"打開","p":["dǎ","kāi"],"k":"dah-kigh","e":"To open (something)","x":"打开窗户。","xt":"打開窗戶。","xp":"Dǎ kāi chuāng hu.","xe":"Open the window.","a":[811087,4310,6922,4049]},
+{"c":"Verbs","s":"关上","t":"關上","p":["guān","shàng"],"k":"gwahn-shahng","e":"To close (something)","x":"请关上门。","xt":"請關上門。","xp":"Qǐng guān shàng mén.","xe":"Please close the door.","a":[826368,4441,7184,4441]},
+{"c":"Verbs","s":"上网","t":"上網","p":["shàng","wǎng"],"k":"shahng-wahng","e":"To go online","x":"这里可以上网吗？","xt":"這裡可以上網嗎？","xp":"Zhè lǐ kě yǐ shàng wǎng ma?","xe":"Can I get online here?","a":[842434,4963,9796,6008]},
+{"c":"Sports & hobbies","s":"篮球","t":"籃球","p":["lán","qiú"],"k":"lahn-chyoh","e":"Basketball","a":[0,5355,0,5094]},
+{"c":"Sports & hobbies","s":"网球","t":"網球","p":["wǎng","qiú"],"k":"wahng-chyoh","e":"Tennis","a":[10449,5224,0,3265]},
+{"c":"Sports & hobbies","s":"棒球","p":["bàng","qiú"],"k":"bahng-chyoh","e":"Baseball","a":[18938,5094,0,4049]},
+{"c":"Sports & hobbies","s":"足球","p":["zú","qiú"],"k":"dzoo-chyoh","e":"Soccer","a":[28081,5094,0,3004]},
+{"c":"Sports & hobbies","s":"游泳","p":["yóu","yǒng"],"k":"yoh-yoong","e":"To swim, swimming","a":[36179,4702,0,7053]},
+{"c":"Sports & hobbies","s":"运动","t":"運動","p":["yùn","dòng"],"k":"yewn-doong","e":"Exercise, sports","x":"你喜欢运动吗？","xt":"你喜歡運動嗎？","xp":"Nǐ xǐ huan yùn dòng ma?","xe":"Do you like sports?","a":[47934,4571,8751,8751]},
+{"c":"Sports & hobbies","s":"爬山","p":["pá","shān"],"k":"pah-shahn","e":"To hike, to climb mountains","a":[70007,4571,0,9665]},
+{"c":"Sports & hobbies","s":"打球","p":["dǎ","qiú"],"k":"dah-chyoh","e":"To play ball","x":"我们去打球吧。","xt":"我們去打球吧。","xp":"Wǒ men qù dǎ qiú ba.","xe":"Let's go play ball.","a":[84243,4963,8098,5094]},
+{"c":"Sports & hobbies","s":"踢足球","p":["tī","zú","qiú"],"k":"tee-dzoo-chyoh","e":"To play soccer","a":[102398,6269,0,5616]},
+{"c":"Sports & hobbies","s":"看电影","t":"看電影","p":["kàn","diàn","yǐng"],"k":"kahn-dyen-eeng","e":"To watch a movie","x":"你想看电影吗？","xt":"你想看電影嗎？","xp":"Nǐ xiǎng kàn diàn yǐng ma?","xe":"Do you want to watch a movie?","a":[114283,5747,9143,5616]},
+{"c":"Sports & hobbies","s":"听音乐","t":"聽音樂","p":["tīng","yīn","yuè"],"k":"teeng-een-yweh","e":"To listen to music","x":"我喜欢听音乐。","xt":"我喜歡聽音樂。","xp":"Wǒ xǐ huan tīng yīn yuè.","xe":"I like listening to music.","a":[134789,6400,9273,6008]},
+{"c":"Sports & hobbies","s":"唱歌","p":["chàng","gē"],"k":"chahng-guh","e":"To sing","a":[156470,4833,0,4441]},
+{"c":"Sports & hobbies","s":"跳舞","p":["tiào","wǔ"],"k":"tyaow-woo","e":"To dance","a":[165744,4702,0,4571]},
+{"c":"Sports & hobbies","s":"看书","t":"看書","p":["kàn","shū"],"k":"kahn-shoo","e":"To read a book","x":"你喜欢看什么书？","xt":"你喜歡看什麼書？","xp":"Nǐ xǐ huan kàn shén me shū?","xe":"What do you like to read?","a":[175017,4702,10057,4963]},
+{"c":"Sports & hobbies","s":"玩游戏","t":"玩遊戲","p":["wán","yóu","xì"],"k":"wahn-yoh-shee","e":"To play games","a":[194739,5616,0,5616]},
+{"c":"Sports & hobbies","s":"旅行","p":["lǚ","xíng"],"k":"lew-sheeng","e":"To travel","x":"我喜欢旅行。","xt":"我喜歡旅行。","xp":"Wǒ xǐ huan lǚ xíng.","xe":"I like to travel.","a":[205971,4702,8098,3788]},
+{"c":"Sports & hobbies","s":"逛夜市","p":["guàng","yè","shì"],"k":"gwahng-yeh-shr","e":"To stroll the night market","x":"我们去逛夜市吧。","xt":"我們去逛夜市吧。","xp":"Wǒ men qù guàng yè shì ba.","xe":"Let's go to the night market.","a":[222559,5224,9143,8228]},
+{"c":"Sports & hobbies","s":"好玩","p":["hǎo","wán"],"k":"haow-wahn","e":"Fun","a":[245154,4702,0,3265]},
+{"c":"Sports & hobbies","s":"无聊","t":"無聊","p":["wú","liáo"],"k":"woo-lyaow","e":"Boring","a":[253121,4179,0,3657]},
+{"c":"Sports & hobbies","s":"有意思","p":["yǒu","yì","si"],"k":"yoh-ee-szz","e":"Interesting","x":"这本书很有意思。","xt":"這本書很有意思。","xp":"Zhè běn shū hěn yǒu yì si.","xe":"This book is interesting.","a":[260957,5616,10710,4702]},
+{"c":"Sports & hobbies","s":"比赛","t":"比賽","p":["bǐ","sài"],"k":"bee-sigh","e":"Competition, game","x":"篮球比赛。","xt":"籃球比賽。","xp":"Lán qiú bǐ sài.","xe":"A basketball game.","a":[281985,4310,6530,7575]},
+{"c":"Sports & hobbies","s":"做饭","t":"做飯","p":["zuò","fàn"],"k":"dzwaw-fahn","e":"To cook","x":"我喜欢自己做饭。","xt":"我喜歡自己做飯。","xp":"Wǒ xǐ huan zì jǐ zuò fàn.","xe":"I like cooking for myself.","a":[300400,4833,9665,3265]},
+{"c":"Time & dates","s":"今天","p":["jīn","tiān"],"k":"jeen-tyen","e":"Today","a":[0,4571,0,3526]},
+{"c":"Time & dates","s":"昨天","p":["zuó","tiān"],"k":"dzwaw-tyen","e":"Yesterday","a":[8097,4571,0,4441]},
+{"c":"Time & dates","s":"明天","p":["míng","tiān"],"k":"meeng-tyen","e":"Tomorrow","a":[17109,4702,0,4179]},
+{"c":"Time & dates","s":"后天","t":"後天","p":["hòu","tiān"],"k":"hoh-tyen","e":"The day after tomorrow","a":[25990,4571,0,7184]},
+{"c":"Time & dates","s":"前天","p":["qián","tiān"],"k":"chyen-tyen","e":"The day before yesterday","a":[37745,4833,0,6661]},
+{"c":"Time & dates","s":"每天","p":["měi","tiān"],"k":"may-tyen","e":"Every day","x":"我每天学中文。","xt":"我每天學中文。","xp":"Wǒ měi tiān xué zhōng wén.","xe":"I study Chinese every day.","a":[49239,4310,9535,4310]},
+{"c":"Time & dates","s":"有时候","t":"有時候","p":["yǒu","shí","hou"],"k":"yoh-shr-hoh","e":"Sometimes","a":[67394,5355,0,4702]},
+{"c":"Time & dates","s":"早上","p":["zǎo","shang"],"k":"dzaow-shahng","e":"Morning","a":[77451,4963,0,3918]},
+{"c":"Time & dates","s":"中午","p":["zhōng","wǔ"],"k":"joong-woo","e":"Noon","a":[86332,4179,0,3526]},
+{"c":"Time & dates","s":"下午","p":["xià","wǔ"],"k":"shyah-woo","e":"Afternoon","a":[94037,5224,0,4702]},
+{"c":"Time & dates","s":"晚上","p":["wǎn","shang"],"k":"wahn-shahng","e":"Evening","a":[103963,4833,0,3918]},
+{"c":"Time & dates","s":"周末","t":"週末","p":["zhōu","mò"],"k":"joh-mwaw","e":"Weekend","x":"周末你想做什么？","xt":"週末你想做什麼？","xp":"Zhōu mò nǐ xiǎng zuò shén me?","xe":"What do you want to do this weekend?","a":[112714,4441,9796,3918]},
+{"c":"Time & dates","s":"星期一","p":["xīng","qī","yī"],"k":"sheeng-chee-ee","e":"Monday","a":[130869,6530,0,4310]},
+{"c":"Time & dates","s":"星期二","p":["xīng","qī","èr"],"k":"sheeng-chee-ar","e":"Tuesday","a":[141709,5616,0,4179]},
+{"c":"Time & dates","s":"星期三","p":["xīng","qī","sān"],"k":"sheeng-chee-sahn","e":"Wednesday","a":[151504,6008,0,4310]},
+{"c":"Time & dates","s":"星期四","p":["xīng","qī","sì"],"k":"sheeng-chee-szz","e":"Thursday","a":[161822,5877,0,4441]},
+{"c":"Time & dates","s":"星期五","p":["xīng","qī","wǔ"],"k":"sheeng-chee-woo","e":"Friday","a":[172140,6792,0,3657]},
+{"c":"Time & dates","s":"星期六","p":["xīng","qī","liù"],"k":"sheeng-chee-lyoh","e":"Saturday","a":[182589,5877,0,3526]},
+{"c":"Time & dates","s":"星期天","p":["xīng","qī","tiān"],"k":"sheeng-chee-tyen","e":"Sunday","a":[191992,6139,0,3788]},
+{"c":"Time & dates","s":"星期几","t":"星期幾","p":["xīng","qī","jǐ"],"k":"sheeng-chee-jee","e":"Which day of the week?","x":"今天星期几？","xt":"今天星期幾？","xp":"Jīn tiān xīng qī jǐ?","xe":"What day is it today?","a":[201919,6661,7706,6530]},
+{"c":"Time & dates","s":"一月","p":["yī","yuè"],"k":"ee-yweh","e":"January (number + 月 makes each month)","e2":"January (number + 月 makes each month)","a":[222816,4179,0,4441]},
+{"c":"Time & dates","s":"十二月","p":["shí","èr","yuè"],"k":"shr-ar-yweh","e":"December","a":[231436,5616,0,4179]},
+{"c":"Time & dates","s":"今年","p":["jīn","nián"],"k":"jeen-nyen","e":"This year","a":[241231,4702,0,4310]},
+{"c":"Time & dates","s":"去年","p":["qù","nián"],"k":"chew-nyen","e":"Last year","a":[250243,4702,0,4833]},
+{"c":"Time & dates","s":"明年","p":["míng","nián"],"k":"meeng-nyen","e":"Next year","a":[259778,4702,0,4310]},
+{"c":"Time & dates","s":"现在几点","t":"現在幾點","p":["xiàn","zài","jǐ","diǎn"],"k":"shyen-dzigh-jee-dyen","e":"What time is it now?","v":"xiàn zài jí diǎn","a":[268790,7053,0,6139]},
+{"c":"Time & dates","s":"三点半","t":"三點半","p":["sān","diǎn","bàn"],"k":"sahn-dyen-bahn","e":"Half past three","a":[281982,6008,0,5877]},
+{"c":"Time & dates","s":"差不多","p":["chà","bu","duō"],"k":"chah-boo-dwaw","e":"About, almost","x":"差不多十一点。","xt":"差不多十一點。","xp":"Chà bu duō shí yī diǎn.","xe":"Around eleven o'clock.","a":[293867,5486,8882,6139]},
+{"c":"Time & dates","s":"多久","p":["duō","jiǔ"],"k":"dwaw-jyoh","e":"How long?","x":"大概要多久？","xp":"Dà gài yào duō jiǔ?","xe":"About how long will it take?","a":[314374,4963,8228,4179]},
+{"c":"Time & dates","s":"分钟","t":"分鐘","p":["fēn","zhōng"],"k":"fun-joong","e":"Minute","x":"五分钟。","xt":"五分鐘。","xp":"Wǔ fēn zhōng.","xe":"Five minutes.","a":[331744,4049,5616,3396]},
+{"c":"Time & dates","s":"小时","t":"小時","p":["xiǎo","shí"],"k":"shyaow-shr","e":"Hour","x":"三个小时。","xt":"三個小時。","xp":"Sān ge xiǎo shí.","xe":"Three hours.","a":[344805,5094,7053,3526]},
+{"c":"Time & dates","s":"最近","p":["zuì","jìn"],"k":"dzway-jeen","e":"Recently","a":[360478,4441,0,4310]},
+{"c":"Time & dates","s":"生日","p":["shēng","rì"],"k":"shung-rr","e":"Birthday","x":"你的生日是几月几号？","xt":"你的生日是幾月幾號？","xp":"Nǐ de shēng rì shì jǐ yuè jǐ hào?","xe":"When is your birthday?","a":[369229,4702,12669,3788]},
+{"c":"Time & dates","s":"已经","t":"已經","p":["yǐ","jīng"],"k":"ee-jeeng","e":"Already","x":"我已经吃了。","xt":"我已經吃了。","xp":"Wǒ yǐ jīng chī le.","xe":"I already ate.","a":[390388,4179,7445,4179]},
+{"c":"Time & dates","s":"还没","t":"還沒","p":["hái","méi"],"k":"high-may","e":"Not yet","x":"我还没吃。","xt":"我還沒吃。","xp":"Wǒ hái méi chī.","xe":"I haven't eaten yet.","a":[406191,4702,6530,4571]},
+{"c":"Time & dates","s":"刚刚","t":"剛剛","p":["gāng","gāng"],"k":"gahng-gahng","e":"Just now","x":"我刚刚吃完。","xt":"我剛剛吃完。","xp":"Wǒ gāng gāng chī wán.","xe":"I just finished eating.","a":[421994,4441,8228,4571]},
+{"c":"Time & dates","s":"快要","p":["kuài","yào"],"k":"kwigh-yaow","e":"About to, soon","x":"快要下雨了。","xp":"Kuài yào xià yǔ le.","xe":"It's about to rain.","a":[439234,4571,7706,7184]},
+{"c":"Time & dates","s":"上个星期","t":"上個星期","p":["shàng","ge","xīng","qī"],"k":"shahng-guh-sheeng-chee","e":"Last week","a":[458695,7314,0,4441]},
+{"c":"Time & dates","s":"这个星期","t":"這個星期","p":["zhè","ge","xīng","qī"],"k":"juh-guh-sheeng-chee","e":"This week","a":[470450,6661,0,3918]},
+{"c":"Time & dates","s":"下个星期","t":"下個星期","p":["xià","ge","xīng","qī"],"k":"shyah-guh-sheeng-chee","e":"Next week","x":"下个星期见。","xt":"下個星期見。","xp":"Xià ge xīng qī jiàn.","xe":"See you next week.","a":[481029,7184,8228,4571]},
+{"c":"Weather","s":"天气","t":"天氣","p":["tiān","qì"],"k":"tyen-chee","e":"Weather","x":"今天天气怎么样？","xt":"今天天氣怎麼樣？","xp":"Jīn tiān tiān qì zěn me yàng?","xe":"How's the weather today?","a":[0,4833,10449,3396]},
+{"c":"Weather","s":"春天","p":["chūn","tiān"],"k":"chwun-tyen","e":"Spring","a":[18678,5094,0,3526]},
+{"c":"Weather","s":"夏天","p":["xià","tiān"],"k":"shyah-tyen","e":"Summer","a":[27298,4833,0,2873]},
+{"c":"Weather","s":"秋天","p":["qiū","tiān"],"k":"chyoh-tyen","e":"Fall","a":[35004,4963,0,4179]},
+{"c":"Weather","s":"冬天","p":["dōng","tiān"],"k":"doong-tyen","e":"Winter","a":[44146,4441,0,3657]},
+{"c":"Weather","s":"热","t":"熱","p":["rè"],"k":"ruh","e":"Hot","x":"今天很热。","xt":"今天很熱。","xp":"Jīn tiān hěn rè.","xe":"Today is hot.","a":[52244,3004,7314,2612]},
+{"c":"Weather","s":"冷","p":["lěng"],"k":"lung","e":"Cold","x":"你冷吗？","xt":"你冷嗎？","xp":"Nǐ lěng ma?","xe":"Are you cold?","a":[65174,3396,5747,3526]},
+{"c":"Weather","s":"凉","t":"涼","p":["liáng"],"k":"lyahng","e":"Cool","a":[77843,3265,0,3396]},
+{"c":"Weather","s":"暖和","p":["nuǎn","huo"],"k":"nwahn-hwaw","e":"Warm","a":[84504,4441,0,3788]},
+{"c":"Weather","s":"下雨","p":["xià","yǔ"],"k":"shyah-yew","e":"To rain","x":"外面在下雨。","xp":"Wài miàn zài xià yǔ.","xe":"It's raining outside.","a":[92733,4963,8228,4571]},
+{"c":"Weather","s":"下雪","p":["xià","xuě"],"k":"shyah-shyweh","e":"To snow","a":[110495,5094,0,4049]},
+{"c":"Weather","s":"台风","t":"颱風","p":["tái","fēng"],"k":"tigh-fung","e":"Typhoon","x":"台风快来了。","xt":"颱風快來了。","xp":"Tái fēng kuài lái le.","xe":"A typhoon is coming.","a":[119638,4571,7706,4571]},
+{"c":"Weather","s":"风","t":"風","p":["fēng"],"k":"fung","e":"Wind","a":[136486,3918,0,3265]},
+{"c":"Weather","s":"太阳","t":"太陽","p":["tài","yáng"],"k":"tigh-yahng","e":"Sun","a":[143669,5355,0,3396]},
+{"c":"Weather","s":"晴天","p":["qíng","tiān"],"k":"cheeng-tyen","e":"Sunny day","a":[152420,4833,0,3788]},
+{"c":"Weather","s":"阴天","t":"陰天","p":["yīn","tiān"],"k":"een-tyen","e":"Cloudy day","a":[161041,4702,0,4702]},
+{"c":"Weather","s":"湿度","t":"濕度","p":["shī","dù"],"k":"shr-doo","e":"Humidity","x":"湿度很高。","xt":"濕度很高。","xp":"Shī dù hěn gāo.","xe":"The humidity is high.","a":[170445,4571,7053,4833]},
+{"c":"Weather","s":"雨伞","t":"雨傘","p":["yǔ","sǎn"],"k":"yew-sahn","e":"Umbrella","v":"yú sǎn","x":"你带雨伞了吗？","xt":"你帶雨傘了嗎？","xp":"Nǐ dài yǔ sǎn le ma?","xe":"Did you bring an umbrella?","a":[186902,4963,8359,4179]},
+{"c":"Weather","s":"小心","p":["xiǎo","xīn"],"k":"shyaow-sheen","e":"Be careful","x":"下雨天要小心。","xp":"Xià yǔ tiān yào xiǎo xīn.","xe":"Be careful on rainy days.","a":[204403,4833,9796,4963]},
+{"c":"Colors","s":"颜色","t":"顏色","p":["yán","sè"],"k":"yen-suh","e":"Color","x":"你喜欢什么颜色？","xt":"你喜歡什麼顏色？","xp":"Nǐ xǐ huan shén me yán sè?","xe":"What color do you like?","a":[0,4833,10188,2743]},
+{"c":"Colors","s":"红色","t":"紅色","p":["hóng","sè"],"k":"hoong-suh","e":"Red","a":[17764,4571,0,3265]},
+{"c":"Colors","s":"蓝色","t":"藍色","p":["lán","sè"],"k":"lahn-suh","e":"Blue","a":[25600,4702,0,3657]},
+{"c":"Colors","s":"绿色","t":"綠色","p":["lǜ","sè"],"k":"lew-suh","e":"Green","a":[33959,4702,0,3918]},
+{"c":"Colors","s":"黄色","t":"黃色","p":["huáng","sè"],"k":"hwahng-suh","e":"Yellow","a":[42579,4441,0,3265]},
+{"c":"Colors","s":"黑色","p":["hēi","sè"],"k":"hay-suh","e":"Black","a":[50285,4571,0,3526]},
+{"c":"Colors","s":"白色","p":["bái","sè"],"k":"bigh-suh","e":"White","a":[58382,4571,0,3004]},
+{"c":"Colors","s":"紫色","p":["zǐ","sè"],"k":"dzz-suh","e":"Purple","a":[65957,4441,0,3657]},
+{"c":"Colors","s":"粉红色","t":"粉紅色","p":["fěn","hóng","sè"],"k":"fun-hoong-suh","e":"Pink","a":[74055,5747,0,3135]},
+{"c":"Colors","s":"灰色","p":["huī","sè"],"k":"hway-suh","e":"Gray","a":[82937,4702,0,3265]},
+{"c":"Colors","s":"金色","p":["jīn","sè"],"k":"jeen-suh","e":"Gold","a":[90904,4571,0,3526]},
+{"c":"Colors","s":"银色","t":"銀色","p":["yín","sè"],"k":"een-suh","e":"Silver","a":[99001,4702,0,3526]},
+{"c":"Colors","s":"橙色","p":["chéng","sè"],"k":"chung-suh","e":"Orange (color)","a":[107229,4702,0,4179]},
+{"c":"Colors","s":"深蓝色","t":"深藍色","p":["shēn","lán","sè"],"k":"shun-lahn-suh","e":"Dark blue (深 = dark, deep)","e2":"Dark blue (深 = dark, deep)","a":[116110,6400,0,4833]},
+{"c":"Colors","s":"淡蓝色","t":"淡藍色","p":["dàn","lán","sè"],"k":"dahn-lahn-suh","e":"Light blue (淡 = light)","e2":"Light blue (淡 = light)","a":[127343,5877,0,4702]},
+{"c":"Places","s":"学校","t":"學校","p":["xué","xiào"],"k":"shyweh-shyaow","e":"School","a":[0,4833,0,3135]},
+{"c":"Places","s":"大学","t":"大學","p":["dà","xué"],"k":"dah-shyweh","e":"University","a":[7968,4833,0,4571]},
+{"c":"Places","s":"小学","t":"小學","p":["xiǎo","xué"],"k":"shyaow-shyweh","e":"Elementary school","a":[17372,5224,0,6530]},
+{"c":"Places","s":"图书馆","t":"圖書館","p":["tú","shū","guǎn"],"k":"too-shoo-gwahn","e":"Library","a":[29126,6139,0,4702]},
+{"c":"Places","s":"餐厅","t":"餐廳","p":["cān","tīng"],"k":"tsahn-teeng","e":"Restaurant","x":"这家餐厅很有名。","xt":"這家餐廳很有名。","xp":"Zhè jiā cān tīng hěn yǒu míng.","xe":"This restaurant is famous.","a":[39967,4963,11363,4571]},
+{"c":"Places","s":"咖啡店","p":["kā","fēi","diàn"],"k":"kah-fay-dyen","e":"Coffee shop","a":[60864,5877,0,4833]},
+{"c":"Places","s":"健身房","p":["jiàn","shēn","fáng"],"k":"jyen-shun-fahng","e":"Gym","a":[71574,6269,0,2873]},
+{"c":"Places","s":"游泳池","p":["yóu","yǒng","chí"],"k":"yoh-yoong-chr","e":"Swimming pool","a":[80716,5877,0,4963]},
+{"c":"Places","s":"夜市","p":["yè","shì"],"k":"yeh-shr","e":"Night market","x":"夜市很挤。","xt":"夜市很擠。","xp":"Yè shì hěn jǐ.","xe":"The night market is crowded.","a":[91556,4310,7837,5094]},
+{"c":"Places","s":"便利商店","p":["biàn","lì","shāng","diàn"],"k":"byen-lee-shahng-dyen","e":"Convenience store","x":"附近有便利商店吗？","xt":"附近有便利商店嗎？","xp":"Fù jìn yǒu biàn lì shāng diàn ma?","xe":"Is there a convenience store nearby?","a":[108797,6661,11494,6139]},
+{"c":"Places","s":"银行","t":"銀行","p":["yín","háng"],"k":"een-hahng","e":"Bank","a":[133091,5094,0,3135]},
+{"c":"Places","s":"超市","p":["chāo","shì"],"k":"chaow-shr","e":"Supermarket","a":[141320,4833,0,4571]},
+{"c":"Places","s":"公园","t":"公園","p":["gōng","yuán"],"k":"goong-ywen","e":"Park","a":[150724,4702,0,3265]},
+{"c":"Places","s":"机场","t":"機場","p":["jī","chǎng"],"k":"jee-chahng","e":"Airport","x":"我要去机场。","xt":"我要去機場。","xp":"Wǒ yào qù jī chǎng.","xe":"I'm going to the airport.","a":[158691,4963,7184,3788]},
+{"c":"Places","s":"旅馆","t":"旅館","p":["lǚ","guǎn"],"k":"lew-gwahn","e":"Small hotel, inn","v":"lǘ guǎn","a":[174626,4963,0,7967]},
+{"c":"Places","s":"饭店","t":"飯店","p":["fàn","diàn"],"k":"fahn-dyen","e":"Hotel","x":"我的饭店在哪里？","xt":"我的飯店在哪裡？","xp":"Wǒ de fàn diàn zài nǎ lǐ?","xe":"Where is my hotel?","a":[187556,3918,9143,4179]},
+{"c":"Places","s":"医院","t":"醫院","p":["yī","yuàn"],"k":"ee-ywen","e":"Hospital","a":[204796,4310,0,4049]},
+{"c":"Places","s":"药局","t":"藥局","p":["yào","jú"],"k":"yaow-jew","e":"Pharmacy (Taiwan)","x":"药局在哪里？","xt":"藥局在哪裡？","xp":"Yào jú zài nǎ lǐ?","xe":"Where is the pharmacy?","a":[213155,4702,7575,4310]},
+{"c":"Places","s":"教室","p":["jiào","shì"],"k":"jyaow-shr","e":"Classroom","a":[229742,4833,0,4571]},
+{"c":"Places","s":"宿舍","p":["sù","shè"],"k":"soo-shuh","e":"Dormitory","a":[239146,4702,0,4571]},
+{"c":"Places","s":"工厂","t":"工廠","p":["gōng","chǎng"],"k":"goong-chahng","e":"Factory","a":[248419,4833,0,4310]},
+{"c":"Places","s":"博物馆","t":"博物館","p":["bó","wù","guǎn"],"k":"bwaw-woo-gwahn","e":"Museum","a":[257562,5616,0,4049]},
+{"c":"Places","s":"动物园","t":"動物園","p":["dòng","wù","yuán"],"k":"doong-woo-ywen","e":"Zoo","a":[267227,5747,0,3004]},
+{"c":"Places","s":"茶馆","t":"茶館","p":["chá","guǎn"],"k":"chah-gwahn","e":"Tea house","a":[275978,4963,0,4310]},
+{"c":"Places","s":"购物中心","t":"購物中心","p":["gòu","wù","zhōng","xīn"],"k":"goh-woo-joong-sheen","e":"Shopping center, mall","a":[285251,6139,0,8228]},
+{"c":"Directions","s":"前面","p":["qián","miàn"],"k":"chyen-myen","e":"In front","x":"在前面停。","xp":"Zài qián miàn tíng.","xe":"Stop up ahead.","a":[0,4571,7706,3918]},
+{"c":"Directions","s":"后面","t":"後面","p":["hòu","miàn"],"k":"hoh-myen","e":"Behind","a":[16195,4702,0,3788]},
+{"c":"Directions","s":"左边","t":"左邊","p":["zuǒ","biān"],"k":"dzwaw-byen","e":"Left side","a":[24685,4571,0,4963]},
+{"c":"Directions","s":"右边","t":"右邊","p":["yòu","biān"],"k":"yoh-byen","e":"Right side","x":"在右边。","xt":"在右邊。","xp":"Zài yòu biān.","xe":"It's on the right.","a":[34219,4310,5616,4702]},
+{"c":"Directions","s":"里面","t":"裡面","p":["lǐ","miàn"],"k":"lee-myen","e":"Inside","a":[48847,4049,0,3657]},
+{"c":"Directions","s":"外面","p":["wài","miàn"],"k":"why-myen","e":"Outside","a":[56553,4702,0,4310]},
+{"c":"Directions","s":"旁边","t":"旁邊","p":["páng","biān"],"k":"pahng-byen","e":"Beside, next to","x":"银行在学校旁边。","xt":"銀行在學校旁邊。","xp":"Yín háng zài xué xiào páng biān.","xe":"The bank is next to the school.","a":[65565,4441,11102,7053]},
+{"c":"Directions","s":"对面","t":"對面","p":["duì","miàn"],"k":"dway-myen","e":"Opposite, across from","a":[88161,4571,0,8751]},
+{"c":"Directions","s":"在哪里","t":"在哪裡","p":["zài","nǎ","lǐ"],"k":"dzigh-nah-lee","e":"Where is it?","v":"zài ná lǐ","x":"洗手间在哪里？","xt":"洗手間在哪裡？","xp":"Xǐ shǒu jiān zài nǎ lǐ?","xe":"Where is the restroom?","a":[101483,5486,9535,3918]},
+{"c":"Directions","s":"这里","t":"這裡","p":["zhè","lǐ"],"k":"juh-lee","e":"Here","a":[120422,4310,0,3396]},
+{"c":"Directions","s":"那里","t":"那裡","p":["nà","lǐ"],"k":"nah-lee","e":"There","a":[128128,4310,0,3657]},
+{"c":"Directions","s":"左转","t":"左轉","p":["zuǒ","zhuǎn"],"k":"dzwaw-jwahn","e":"Turn left","v":"zuó zhuǎn","a":[136095,4833,0,4571]},
+{"c":"Directions","s":"右转","t":"右轉","p":["yòu","zhuǎn"],"k":"yoh-jwahn","e":"Turn right","x":"请在路口右转。","xt":"請在路口右轉。","xp":"Qǐng zài lù kǒu yòu zhuǎn.","xe":"Please turn right at the intersection.","a":[145499,4571,9926,4441]},
+{"c":"Directions","s":"往前走","p":["wǎng","qián","zǒu"],"k":"wahng-chyen-dzoh","e":"Go straight ahead","a":[164437,6400,0,5616]},
+{"c":"Directions","s":"东","t":"東","p":["dōng"],"k":"doong","e":"East","a":[176453,2873,0,3396]},
+{"c":"Directions","s":"西","p":["xī"],"k":"shee","e":"West","a":[182722,3526,0,3657]},
+{"c":"Directions","s":"南","p":["nán"],"k":"nahn","e":"South","a":[189905,3526,0,3265]},
+{"c":"Directions","s":"北","p":["běi"],"k":"bay","e":"North","a":[196696,3135,0,3265]},
+{"c":"Directions","s":"近","p":["jìn"],"k":"jeen","e":"Near","x":"离这里很近。","xt":"離這裡很近。","xp":"Lí zhè lǐ hěn jìn.","xe":"It's close to here.","a":[203096,2873,7967,3526]},
+{"c":"Directions","s":"远","t":"遠","p":["yuǎn"],"k":"ywen","e":"Far","x":"远不远？","xt":"遠不遠？","xp":"Yuǎn bù yuǎn?","xe":"Is it far?","a":[217462,3396,5877,3396]},
+{"c":"Directions","s":"路口","p":["lù","kǒu"],"k":"loo-koh","e":"Intersection","x":"下一个路口。","xt":"下一個路口。","xp":"Xià yī ge lù kǒu.","xe":"The next intersection.","a":[230131,4702,8098,5486]},
+{"c":"Directions","s":"迷路","p":["mí","lù"],"k":"mee-loo","e":"To get lost","x":"我好像迷路了。","xp":"Wǒ hǎo xiàng mí lù le.","xe":"I think I'm lost.","a":[248417,4310,8490,5355]},
+{"c":"Transport","s":"飞机","t":"飛機","p":["fēi","jī"],"k":"fay-jee","e":"Airplane","a":[0,4571,0,4179]},
+{"c":"Transport","s":"起飞","t":"起飛","p":["qǐ","fēi"],"k":"chee-fay","e":"To take off","a":[8750,4571,0,4702]},
+{"c":"Transport","s":"抵达","t":"抵達","p":["dǐ","dá"],"k":"dee-dah","e":"To arrive","a":[18023,4179,0,4441]},
+{"c":"Transport","s":"航班","p":["háng","bān"],"k":"hahng-bahn","e":"Flight","a":[26643,4571,0,3396]},
+{"c":"Transport","s":"直航","p":["zhí","háng"],"k":"jr-hahng","e":"Direct flight","a":[34610,4833,0,5486]},
+{"c":"Transport","s":"转机","t":"轉機","p":["zhuǎn","jī"],"k":"jwahn-jee","e":"To change planes","a":[44929,4833,0,6139]},
+{"c":"Transport","s":"航站","p":["háng","zhàn"],"k":"hahng-jahn","e":"Airport terminal","a":[55901,4833,0,5355]},
+{"c":"Transport","s":"登机","t":"登機","p":["dēng","jī"],"k":"dung-jee","e":"To board a flight","x":"登机时间是几点？","xt":"登機時間是幾點？","xp":"Dēng jī shí jiān shì jǐ diǎn?","xe":"What time is boarding?","a":[66089,4441,10318,5616]},
+{"c":"Transport","s":"高铁","t":"高鐵","p":["gāo","tiě"],"k":"gaow-tyeh","e":"High-speed rail","x":"我要坐高铁。","xt":"我要坐高鐵。","xp":"Wǒ yào zuò gāo tiě.","xe":"I'm taking the high-speed rail.","a":[86464,5094,7837,5747]},
+{"c":"Transport","s":"地铁","t":"地鐵","p":["dì","tiě"],"k":"dee-tyeh","e":"Subway","a":[105142,4963,0,3135]},
+{"c":"Transport","s":"捷运","t":"捷運","p":["jié","yùn"],"k":"jyeh-yewn","e":"MRT, metro (Taiwan)","x":"捷运站在哪里？","xt":"捷運站在哪裡？","xp":"Jié yùn zhàn zài nǎ lǐ?","xe":"Where is the MRT station?","a":[113240,4441,9012,6922]},
+{"c":"Transport","s":"公车","t":"公車","p":["gōng","chē"],"k":"goong-chuh","e":"Bus (Taiwan)","x":"这班公车去哪里？","xt":"這班公車去哪裡？","xp":"Zhè bān gōng chē qù nǎ lǐ?","xe":"Where does this bus go?","a":[133615,4702,10057,3788]},
+{"c":"Transport","s":"计程车","t":"計程車","p":["jì","chéng","chē"],"k":"jee-chung-chuh","e":"Taxi (Taiwan)","x":"我要叫一台计程车。","xt":"我要叫一台計程車。","xp":"Wǒ yào jiào yī tái jì chéng chē.","xe":"I'd like to call a taxi.","a":[152162,6008,10841,3657]},
+{"c":"Transport","s":"出租车","t":"出租車","p":["chū","zū","chē"],"k":"choo-dzoo-chuh","e":"Taxi (mainland China)","a":[172668,5616,0,3265]},
+{"c":"Transport","s":"机车","t":"機車","p":["jī","chē"],"k":"jee-chuh","e":"Scooter, motorcycle (Taiwan)","x":"他每天骑机车。","xt":"他每天騎機車。","xp":"Tā měi tiān qí jī chē.","xe":"He rides a scooter every day.","a":[181549,4571,10057,7445]},
+{"c":"Transport","s":"坐车","t":"坐車","p":["zuò","chē"],"k":"dzwaw-chuh","e":"To take a bus or car","a":[203622,4702,0,8098]},
+{"c":"Transport","s":"开车","t":"開車","p":["kāi","chē"],"k":"kigh-chuh","e":"To drive","x":"你会开车吗？","xt":"你會開車嗎？","xp":"Nǐ huì kāi chē ma?","xe":"Can you drive?","a":[216422,4702,7706,4833]},
+{"c":"Transport","s":"车票","t":"車票","p":["chē","piào"],"k":"chuh-pyaow","e":"Transport ticket","x":"我要买车票。","xt":"我要買車票。","xp":"Wǒ yào mǎi chē piào.","xe":"I want to buy a ticket.","a":[233663,4833,7445,6139]},
+{"c":"Transport","s":"门票","t":"門票","p":["mén","piào"],"k":"mun-pyaow","e":"Admission ticket","a":[252080,4571,0,5747]},
+{"c":"Transport","s":"车站","t":"車站","p":["chē","zhàn"],"k":"chuh-jahn","e":"Station","a":[262398,4571,0,3265]},
+{"c":"Transport","s":"下一站","p":["xià","yī","zhàn"],"k":"shyah-ee-jahn","e":"Next stop","v":"xià yí zhàn","x":"下一站是哪里？","xt":"下一站是哪裡？","xp":"Xià yī zhàn shì nǎ lǐ?","xe":"What is the next stop?","a":[270234,6139,9535,4833]},
+{"c":"Transport","s":"怎么去","t":"怎麼去","p":["zěn","me","qù"],"k":"dzun-muh-chew","e":"How do you get there?","x":"机场怎么去？","xt":"機場怎麼去？","xp":"Jī chǎng zěn me qù?","xe":"How do I get to the airport?","a":[290741,4833,7314,5355]},
+{"c":"Transport","s":"延误","t":"延誤","p":["yán","wù"],"k":"yen-woo","e":"Delay","x":"飞机延误了。","xt":"飛機延誤了。","xp":"Fēi jī yán wù le.","xe":"The plane is delayed.","a":[308243,4441,7837,3657]},
+{"c":"Housing","s":"房子","p":["fáng","zi"],"k":"fahng-dzz","e":"House","a":[0,4571,0,3526]},
+{"c":"Housing","s":"房间","t":"房間","p":["fáng","jiān"],"k":"fahng-jyen","e":"Room","a":[8097,4702,0,4441]},
+{"c":"Housing","s":"卧室","t":"臥室","p":["wò","shì"],"k":"waw-shr","e":"Bedroom","a":[17240,4441,0,4179]},
+{"c":"Housing","s":"客厅","t":"客廳","p":["kè","tīng"],"k":"kuh-teeng","e":"Living room","a":[25860,4571,0,4833]},
+{"c":"Housing","s":"饭厅","t":"飯廳","p":["fàn","tīng"],"k":"fahn-teeng","e":"Dining room","a":[35264,4702,0,5224]},
+{"c":"Housing","s":"厨房","t":"廚房","p":["chú","fáng"],"k":"choo-fahng","e":"Kitchen","a":[45190,5355,0,3657]},
+{"c":"Housing","s":"浴室","p":["yù","shì"],"k":"yew-shr","e":"Bathroom","a":[54202,4179,0,4571]},
+{"c":"Housing","s":"马桶","t":"馬桶","p":["mǎ","tǒng"],"k":"mah-toong","e":"Toilet","v":"má tǒng","a":[62952,4833,0,3657]},
+{"c":"Housing","s":"浴缸","p":["yù","gāng"],"k":"yew-gahng","e":"Bathtub","a":[71442,4310,0,4702]},
+{"c":"Housing","s":"窗户","t":"窗戶","p":["chuāng","hu"],"k":"chwahng-hoo","e":"Window","x":"请打开窗户。","xt":"請打開窗戶。","xp":"Qǐng dǎ kāi chuāng hu.","xe":"Please open the window.","a":[80454,4963,8359,4049]},
+{"c":"Housing","s":"窗帘","t":"窗簾","p":["chuāng","lián"],"k":"chwahng-lyen","e":"Curtain","a":[97825,5355,0,3788]},
+{"c":"Housing","s":"冰箱","p":["bīng","xiāng"],"k":"beeng-shyahng","e":"Refrigerator","a":[106968,4441,0,5224]},
+{"c":"Housing","s":"炉子","t":"爐子","p":["lú","zi"],"k":"loo-dzz","e":"Stove","a":[116633,4702,0,3526]},
+{"c":"Housing","s":"咖啡机","t":"咖啡機","p":["kā","fēi","jī"],"k":"kah-fay-jee","e":"Coffee machine","a":[124861,6008,0,5877]},
+{"c":"Housing","s":"房东","t":"房東","p":["fáng","dōng"],"k":"fahng-doong","e":"Landlord","a":[136746,4571,0,5094]},
+{"c":"Housing","s":"租金","p":["zū","jīn"],"k":"dzoo-jeen","e":"Rent (money)","a":[146411,4571,0,3135]},
+{"c":"Housing","s":"楼上","t":"樓上","p":["lóu","shàng"],"k":"loh-shahng","e":"Upstairs","a":[154117,4702,0,4702]},
+{"c":"Housing","s":"楼下","t":"樓下","p":["lóu","xià"],"k":"loh-shyah","e":"Downstairs","a":[163521,4702,0,5224]},
+{"c":"Housing","s":"一楼","t":"一樓","p":["yī","lóu"],"k":"ee-loh","e":"First floor","a":[173447,4571,0,4963]},
+{"c":"Housing","s":"几楼","t":"幾樓","p":["jǐ","lóu"],"k":"jee-loh","e":"Which floor?","x":"你住几楼？","xt":"你住幾樓？","xp":"Nǐ zhù jǐ lóu?","xe":"Which floor do you live on?","a":[182981,4441,6269,4310]},
+{"c":"Housing","s":"空气","t":"空氣","p":["kōng","qì"],"k":"koong-chee","e":"Air","x":"这里的空气很好。","xt":"這裡的空氣很好。","xp":"Zhè lǐ de kōng qì hěn hǎo.","xe":"The air here is good.","a":[198001,4702,10188,3526]},
+{"c":"Work & school","s":"工作","p":["gōng","zuò"],"k":"goong-dzwaw","e":"Work, job","x":"你做什么工作？","xt":"你做什麼工作？","xp":"Nǐ zuò shén me gōng zuò?","xe":"What do you do for work?","a":[0,4571,7967,5094]},
+{"c":"Work & school","s":"公司","p":["gōng","sī"],"k":"goong-szz","e":"Company","x":"科技公司。","xp":"Kē jì gōng sī.","xe":"A tech company.","a":[17632,4702,6792,3657]},
+{"c":"Work & school","s":"老板","t":"老闆","p":["lǎo","bǎn"],"k":"laow-bahn","e":"Boss","v":"láo bǎn","a":[32783,4702,0,4310]},
+{"c":"Work & school","s":"员工","t":"員工","p":["yuán","gōng"],"k":"ywen-goong","e":"Employee","a":[41795,4571,0,4179]},
+{"c":"Work & school","s":"店员","t":"店員","p":["diàn","yuán"],"k":"dyen-ywen","e":"Store clerk","a":[50545,4963,0,4571]},
+{"c":"Work & school","s":"商人","p":["shāng","rén"],"k":"shahng-run","e":"Business person","a":[60079,4963,0,5877]},
+{"c":"Work & school","s":"做生意","p":["zuò","shēng","yi"],"k":"dzwaw-shung-ee","e":"To do business","a":[70919,5486,0,5747]},
+{"c":"Work & school","s":"上班","p":["shàng","bān"],"k":"shahng-bahn","e":"To go to work","x":"我九点上班。","xt":"我九點上班。","xp":"Wǒ jiǔ diǎn shàng bān.","xe":"I start work at nine.","a":[82152,4702,7053,4833]},
+{"c":"Work & school","s":"下班","p":["xià","bān"],"k":"shyah-bahn","e":"To finish work","x":"你几点下班？","xt":"你幾點下班？","xp":"Nǐ jǐ diǎn xià bān?","xe":"What time do you get off work?","a":[98740,4833,7445,5355]},
+{"c":"Work & school","s":"加班","p":["jiā","bān"],"k":"jyah-bahn","e":"To work overtime","x":"我今天要加班。","xp":"Wǒ jīn tiān yào jiā bān.","xe":"I have to work late today.","a":[116373,4441,8490,6530]},
+{"c":"Work & school","s":"请假","t":"請假","p":["qǐng","jià"],"k":"cheeng-jyah","e":"To ask for leave","a":[135834,4833,0,6269]},
+{"c":"Work & school","s":"年假","p":["nián","jià"],"k":"nyen-jyah","e":"Annual leave","a":[146936,4571,0,5094]},
+{"c":"Work & school","s":"考试","t":"考試","p":["kǎo","shì"],"k":"kaow-shr","e":"Exam","x":"明天有考试。","xt":"明天有考試。","xp":"Míng tiān yǒu kǎo shì.","xe":"There's an exam tomorrow.","a":[156601,4571,8228,3918]},
+{"c":"Work & school","s":"成绩","t":"成績","p":["chéng","jì"],"k":"chung-jee","e":"Grades","a":[173318,4963,0,4049]},
+{"c":"Work & school","s":"作业","t":"作業","p":["zuò","yè"],"k":"dzwaw-yeh","e":"Homework","a":[182330,4441,0,4441]},
+{"c":"Work & school","s":"功课","t":"功課","p":["gōng","kè"],"k":"goong-kuh","e":"Homework (Taiwan)","a":[191212,4441,0,3657]},
+{"c":"Work & school","s":"上课","t":"上課","p":["shàng","kè"],"k":"shahng-kuh","e":"To go to class","a":[199310,5094,0,5747]},
+{"c":"Work & school","s":"下课","t":"下課","p":["xià","kè"],"k":"shyah-kuh","e":"To finish class","a":[210151,4963,0,6400]},
+{"c":"Work & school","s":"翘课","t":"翹課","p":["qiào","kè"],"k":"chyaow-kuh","e":"To skip class","a":[221514,5094,0,7053]},
+{"c":"Work & school","s":"老师","t":"老師","p":["lǎo","shī"],"k":"laow-shr","e":"Teacher","a":[233661,4441,0,3396]},
+{"c":"Work & school","s":"学生","t":"學生","p":["xué","sheng"],"k":"shyweh-shung","e":"Student","a":[241498,5094,0,3657]},
+{"c":"Work & school","s":"开会","t":"開會","p":["kāi","huì"],"k":"kigh-hway","e":"To have a meeting","x":"我在开会。","xt":"我在開會。","xp":"Wǒ zài kāi huì.","xe":"I'm in a meeting.","a":[250249,4833,6661,5355]},
+{"c":"Work & school","s":"出差","p":["chū","chāi"],"k":"choo-chigh","e":"To go on a business trip","x":"我下个星期出差。","xt":"我下個星期出差。","xp":"Wǒ xià ge xīng qī chū chāi.","xe":"I'm traveling for work next week.","a":[267098,4963,10188,7314]},
+{"c":"Work & school","s":"学费","t":"學費","p":["xué","fèi"],"k":"shyweh-fay","e":"Tuition","a":[289563,4833,0,3657]},
+{"c":"Work & school","s":"奖学金","t":"獎學金","p":["jiǎng","xué","jīn"],"k":"jyahng-shyweh-jeen","e":"Scholarship","a":[298053,6008,0,3657]},
+{"c":"Work & school","s":"薪水","p":["xīn","shuǐ"],"k":"sheen-shway","e":"Salary","a":[307718,5486,0,3265]},
+{"c":"Work & school","s":"加薪","p":["jiā","xīn"],"k":"jyah-sheen","e":"To get a raise","a":[316469,4571,0,5616]},
+{"c":"Work & school","s":"经济","t":"經濟","p":["jīng","jì"],"k":"jeeng-jee","e":"Economy","a":[326656,4571,0,3526]},
+{"c":"Shopping","s":"贵","t":"貴","p":["guì"],"k":"gway","e":"Expensive","x":"太贵了！","xt":"太貴了！","xp":"Tài guì le!","xe":"Too expensive!","a":[0,3265,5616,4310]},
+{"c":"Shopping","s":"便宜","p":["pián","yi"],"k":"pyen-ee","e":"Cheap","x":"可以便宜一点吗？","xt":"可以便宜一點嗎？","xp":"Kě yǐ pián yi yī diǎn ma?","xe":"Could it be a bit cheaper?","a":[13191,4310,9796,3526]},
+{"c":"Shopping","s":"大","p":["dà"],"k":"dah","e":"Big, large","x":"一杯大杯咖啡。","xp":"Yī bēi dà bēi kā fēi.","xe":"One large coffee.","a":[30823,3004,9535,6400]},
+{"c":"Shopping","s":"中","p":["zhōng"],"k":"joong","e":"Medium","a":[49762,3135,0,3396]},
+{"c":"Shopping","s":"小","p":["xiǎo"],"k":"shyaow","e":"Small","a":[56293,3657,0,3526]},
+{"c":"Shopping","s":"新","p":["xīn"],"k":"sheen","e":"New","x":"新手机。","xt":"新手機。","xp":"Xīn shǒu jī.","xe":"A new phone.","a":[63476,3526,6400,3004]},
+{"c":"Shopping","s":"旧","t":"舊","p":["jiù"],"k":"jyoh","e":"Old (things)","a":[76406,3526,0,3657]},
+{"c":"Shopping","s":"衣服","p":["yī","fu"],"k":"ee-foo","e":"Clothes","x":"我要买新衣服。","xt":"我要買新衣服。","xp":"Wǒ yào mǎi xīn yī fu.","xe":"I want to buy new clothes.","a":[83589,4833,8882,3918]},
+{"c":"Shopping","s":"试穿","t":"試穿","p":["shì","chuān"],"k":"shr-chwahn","e":"To try on","x":"我可以试穿吗？","xt":"我可以試穿嗎？","xp":"Wǒ kě yǐ shì chuān ma?","xe":"Can I try it on?","a":[101222,4833,8620,4310]},
+{"c":"Shopping","s":"试衣间","t":"試衣間","p":["shì","yī","jiān"],"k":"shr-ee-jyen","e":"Fitting room","a":[118985,6008,0,4833]},
+{"c":"Shopping","s":"手机","t":"手機","p":["shǒu","jī"],"k":"shoh-jee","e":"Cell phone","x":"我的手机没电了。","xt":"我的手機沒電了。","xp":"Wǒ de shǒu jī méi diàn le.","xe":"My phone is dead.","a":[129826,4963,9273,4571]},
+{"c":"Shopping","s":"买东西","t":"買東西","p":["mǎi","dōng","xi"],"k":"migh-doong-shee","e":"To shop, to buy things","x":"你喜欢去哪里买东西？","xt":"你喜歡去哪裡買東西？","xp":"Nǐ xǐ huan qù nǎ lǐ mǎi dōng xi?","xe":"Where do you like to shop?","a":[148633,5616,12669,8620]},
+{"c":"Shopping","s":"比价","t":"比價","p":["bǐ","jià"],"k":"bee-jyah","e":"To compare prices","a":[175538,4049,0,6530]},
+{"c":"Shopping","s":"手表","t":"手錶","p":["shǒu","biǎo"],"k":"shoh-byaow","e":"Wristwatch","v":"shóu biǎo","a":[186117,4963,0,4571]},
+{"c":"Shopping","s":"礼物","t":"禮物","p":["lǐ","wù"],"k":"lee-woo","e":"Gift","x":"生日礼物。","xt":"生日禮物。","xp":"Shēng rì lǐ wù.","xe":"A birthday gift.","a":[195651,4310,6792,3135]},
+{"c":"Shopping","s":"珠宝","t":"珠寶","p":["zhū","bǎo"],"k":"joo-baow","e":"Jewelry","a":[209888,4833,0,3918]},
+{"c":"Shopping","s":"假的","p":["jiǎ","de"],"k":"jyah-duh","e":"Fake","x":"这是假的。","xt":"這是假的。","xp":"Zhè shì jiǎ de.","xe":"This is fake.","a":[218639,4179,6400,3265]},
+{"c":"Countries","s":"美国","t":"美國","p":["měi","guó"],"k":"may-gwaw","e":"America, USA","x":"我是美国人。","xt":"我是美國人。","xp":"Wǒ shì měi guó rén.","xe":"I'm American.","a":[0,4571,7967,7706]},
+{"c":"Countries","s":"中国","t":"中國","p":["zhōng","guó"],"k":"joong-gwaw","e":"China","a":[20244,4702,0,3135]},
+{"c":"Countries","s":"台湾","t":"台灣","p":["tái","wān"],"k":"tigh-wahn","e":"Taiwan","a":[28081,4702,0,4179]},
+{"c":"Countries","s":"日本","p":["rì","běn"],"k":"rr-bun","e":"Japan","a":[36962,4963,0,4571]},
+{"c":"Countries","s":"韩国","t":"韓國","p":["hán","guó"],"k":"hahn-gwaw","e":"South Korea","a":[46496,4833,0,5486]},
+{"c":"Countries","s":"法国","t":"法國","p":["fǎ","guó"],"k":"fah-gwaw","e":"France","a":[56815,4441,0,3918]},
+{"c":"Countries","s":"意大利","p":["yì","dà","lì"],"k":"ee-dah-lee","e":"Italy","a":[65174,5355,0,3396]},
+{"c":"Countries","s":"西班牙","p":["xī","bān","yá"],"k":"shee-bahn-yah","e":"Spain","a":[73925,5877,0,3396]},
+{"c":"Countries","s":"越南","p":["yuè","nán"],"k":"yweh-nahn","e":"Vietnam","a":[83198,4702,0,4441]},
+{"c":"Countries","s":"泰国","t":"泰國","p":["tài","guó"],"k":"tigh-gwaw","e":"Thailand","a":[92341,4833,0,3657]},
+{"c":"Countries","s":"印度","p":["yìn","dù"],"k":"een-doo","e":"India","a":[100831,4310,0,3526]},
+{"c":"Countries","s":"欧洲","t":"歐洲","p":["ōu","zhōu"],"k":"oh-joh","e":"Europe","a":[108667,4179,0,3135]},
+{"c":"Countries","s":"亚洲","t":"亞洲","p":["yà","zhōu"],"k":"yah-joh","e":"Asia","a":[115981,4702,0,3788]},
+{"c":"Countries","s":"非洲","p":["fēi","zhōu"],"k":"fay-joh","e":"Africa","a":[124471,4441,0,4179]},
+{"c":"Countries","s":"你是哪国人","t":"你是哪國人","p":["nǐ","shì","nǎ","guó","rén"],"k":"nee-shr-nah-gwaw-run","e":"Which country are you from?","x":"我是美国人。","xt":"我是美國人。","xp":"Wǒ shì měi guó rén.","xe":"I'm American.","a":[133091,8098,7967,8228]},
+{"c":"Adjectives","s":"漂亮","p":["piào","liang"],"k":"pyaow-lyahng","e":"Beautiful","x":"她很漂亮。","xp":"Tā hěn piào liang.","xe":"She is beautiful.","a":[0,4833,7053,3788]},
+{"c":"Adjectives","s":"好看","p":["hǎo","kàn"],"k":"haow-kahn","e":"Good-looking","a":[15674,4310,0,4310]},
+{"c":"Adjectives","s":"高","p":["gāo"],"k":"gaow","e":"Tall","x":"你多高？","xp":"Nǐ duō gāo?","xe":"How tall are you?","a":[24294,3135,5224,3004]},
+{"c":"Adjectives","s":"矮","p":["ǎi"],"k":"eye","e":"Short (height)","a":[35657,3396,0,3004]},
+{"c":"Adjectives","s":"快","p":["kuài"],"k":"kwigh","e":"Fast","a":[42057,3657,0,3788]},
+{"c":"Adjectives","s":"慢","p":["màn"],"k":"mahn","e":"Slow","x":"慢一点。","xt":"慢一點。","xp":"Màn yī diǎn.","xe":"Slower, please.","a":[49502,3265,5355,4049]},
+{"c":"Adjectives","s":"多","p":["duō"],"k":"dwaw","e":"Many, a lot","x":"人很多。","xp":"Rén hěn duō.","xe":"There are a lot of people.","a":[62171,3004,4963,5877]},
+{"c":"Adjectives","s":"少","p":["shǎo"],"k":"shaow","e":"Few","a":[76015,3788,0,3004]},
+{"c":"Adjectives","s":"干净","t":"乾淨","p":["gān","jìng"],"k":"gahn-jeeng","e":"Clean","a":[82807,4702,0,3788]},
+{"c":"Adjectives","s":"脏","t":"髒","p":["zāng"],"k":"dzahng","e":"Dirty","a":[91297,3788,0,3135]},
+{"c":"Adjectives","s":"方便","p":["fāng","biàn"],"k":"fahng-byen","e":"Convenient","x":"坐捷运很方便。","xt":"坐捷運很方便。","xp":"Zuò jié yùn hěn fāng biàn.","xe":"Taking the MRT is convenient.","a":[98220,4571,9143,4702]},
+{"c":"Adjectives","s":"麻烦","t":"麻煩","p":["má","fan"],"k":"mah-fahn","e":"Troublesome","a":[116636,4310,0,4310]},
+{"c":"Adjectives","s":"容易","p":["róng","yì"],"k":"roong-ee","e":"Easy","a":[125256,4179,0,3657]},
+{"c":"Adjectives","s":"难","t":"難","p":["nán"],"k":"nahn","e":"Difficult","x":"中文很难吗？","xt":"中文很難嗎？","xp":"Zhōng wén hěn nán ma?","xe":"Is Chinese hard?","a":[133092,3526,7706,4049]},
+{"c":"Adjectives","s":"有名","p":["yǒu","míng"],"k":"yoh-meeng","e":"Famous","a":[148373,4441,0,4049]},
+{"c":"Adjectives","s":"普通","p":["pǔ","tōng"],"k":"poo-toong","e":"Ordinary","a":[156863,4441,0,3918]},
+{"c":"Adjectives","s":"安全","p":["ān","quán"],"k":"ahn-chywen","e":"Safe","x":"这里很安全。","xt":"這裡很安全。","xp":"Zhè lǐ hěn ān quán.","xe":"It's safe here.","a":[165222,5094,8359,3396]},
+{"c":"Adjectives","s":"危险","t":"危險","p":["wēi","xiǎn"],"k":"way-shyen","e":"Dangerous","a":[182071,4702,0,4833]},
+{"c":"Adjectives","s":"舒服","p":["shū","fu"],"k":"shoo-foo","e":"Comfortable","x":"我不舒服。","xp":"Wǒ bù shū fu.","xe":"I don't feel well.","a":[191606,4571,6269,4049]},
+{"c":"Adjectives","s":"挤","t":"擠","p":["jǐ"],"k":"jee","e":"Crowded","x":"捷运很挤。","xt":"捷運很擠。","xp":"Jié yùn hěn jǐ.","xe":"The MRT is crowded.","a":[206495,3265,7314,3396]},
+{"c":"Adjectives","s":"年轻","t":"年輕","p":["nián","qīng"],"k":"nyen-cheeng","e":"Young","a":[220470,4963,0,3526]},
+{"c":"Adjectives","s":"老","p":["lǎo"],"k":"laow","e":"Old (people)","a":[228959,3396,0,3265]},
+{"c":"Adjectives","s":"奇怪","p":["qí","guài"],"k":"chee-gwigh","e":"Strange","a":[235620,4571,0,3788]},
+{"c":"Adjectives","s":"特别","t":"特別","p":["tè","bié"],"k":"tuh-byeh","e":"Special","a":[243979,4833,0,3657]},
+{"c":"Adjectives","s":"开心","t":"開心","p":["kāi","xīn"],"k":"kigh-sheen","e":"Happy","x":"我很开心。","xt":"我很開心。","xp":"Wǒ hěn kāi xīn.","xe":"I'm happy.","a":[252469,4702,6400,3657]},
+{"c":"Adjectives","s":"累","p":["lèi"],"k":"lay","e":"Tired","x":"我很累。","xp":"Wǒ hěn lèi.","xe":"I'm tired.","a":[267228,3004,5355,3396]},
+{"c":"Adjectives","s":"紧张","t":"緊張","p":["jǐn","zhāng"],"k":"jeen-jahng","e":"Nervous","a":[278983,4833,0,4179]},
+{"c":"Adjectives","s":"一样","t":"一樣","p":["yī","yàng"],"k":"ee-yahng","e":"The same","v":"yí yàng","a":[287995,3918,0,3788]},
+{"c":"Adjectives","s":"不一样","t":"不一樣","p":["bù","yī","yàng"],"k":"boo-ee-yahng","e":"Different","v":"bù yí yàng","a":[295701,5486,0,2873]},
+{"c":"Adjectives","s":"好听","t":"好聽","p":["hǎo","tīng"],"k":"haow-teeng","e":"Sounds good","a":[304060,4571,0,4702]},
+{"c":"Health","s":"医生","t":"醫生","p":["yī","shēng"],"k":"ee-shung","e":"Doctor","x":"我要看医生。","xt":"我要看醫生。","xp":"Wǒ yào kàn yī shēng.","xe":"I need to see a doctor.","a":[0,4179,7314,3265]},
+{"c":"Health","s":"看病","p":["kàn","bìng"],"k":"kahn-beeng","e":"To see a doctor","a":[14758,4702,0,6008]},
+{"c":"Health","s":"生病","p":["shēng","bìng"],"k":"shung-beeng","e":"To get sick","x":"我生病了。","xp":"Wǒ shēng bìng le.","xe":"I'm sick.","a":[25468,4963,6792,4571]},
+{"c":"Health","s":"头痛","t":"頭痛","p":["tóu","tòng"],"k":"toh-toong","e":"Headache","x":"我头痛。","xt":"我頭痛。","xp":"Wǒ tóu tòng.","xe":"I have a headache.","a":[41794,4702,5486,3657]},
+{"c":"Health","s":"胃痛","p":["wèi","tòng"],"k":"way-toong","e":"Stomachache","a":[55639,4702,0,4833]},
+{"c":"Health","s":"喉咙","t":"喉嚨","p":["hóu","lóng"],"k":"hoh-loong","e":"Throat","x":"我喉咙痛。","xt":"我喉嚨痛。","xp":"Wǒ hóu lóng tòng.","xe":"My throat hurts.","a":[65174,4310,6922,3004]},
+{"c":"Health","s":"发烧","t":"發燒","p":["fā","shāo"],"k":"fah-shaow","e":"To have a fever","x":"他发烧了。","xt":"他發燒了。","xp":"Tā fā shāo le.","xe":"He has a fever.","a":[79410,4441,6661,5486]},
+{"c":"Health","s":"感冒","p":["gǎn","mào"],"k":"gahn-maow","e":"To have a cold","x":"我感冒了。","xp":"Wǒ gǎn mào le.","xe":"I have a cold.","a":[95998,4571,6661,5355]},
+{"c":"Health","s":"流感","p":["liú","gǎn"],"k":"lyoh-gahn","e":"Flu","a":[112585,4702,0,3396]},
+{"c":"Health","s":"流鼻涕","p":["liú","bí","tì"],"k":"lyoh-bee-tee","e":"To have a runny nose","a":[120683,5616,0,6922]},
+{"c":"Health","s":"咳嗽","p":["ké","sou"],"k":"kuh-soh","e":"To cough","a":[133221,4571,0,3918]},
+{"c":"Health","s":"恶心","t":"噁心","p":["ě","xīn"],"k":"uh-sheen","e":"Nauseous","x":"我觉得恶心。","xt":"我覺得噁心。","xp":"Wǒ jué de ě xīn.","xe":"I feel nauseous.","a":[141710,4571,7967,4571]},
+{"c":"Health","s":"吐","p":["tù"],"k":"too","e":"To vomit","a":[158819,3396,0,3788]},
+{"c":"Health","s":"受伤","t":"受傷","p":["shòu","shāng"],"k":"shoh-shahng","e":"To be injured","x":"我的脚受伤了。","xt":"我的腳受傷了。","xp":"Wǒ de jiǎo shòu shāng le.","xe":"My foot is hurt.","a":[166003,4441,8098,4833]},
+{"c":"Health","s":"药","t":"藥","p":["yào"],"k":"yaow","e":"Medicine","x":"这个药怎么吃？","xt":"這個藥怎麼吃？","xp":"Zhè ge yào zěn me chī?","xe":"How do I take this medicine?","a":[183375,3135,8098,3918]},
+{"c":"Health","s":"中药","t":"中藥","p":["zhōng","yào"],"k":"joong-yaow","e":"Chinese medicine","a":[198526,4310,0,5355]},
+{"c":"Health","s":"西药","t":"西藥","p":["xī","yào"],"k":"shee-yaow","e":"Western medicine","a":[208191,4571,0,5747]},
+{"c":"Health","s":"疫苗","p":["yì","miáo"],"k":"ee-myaow","e":"Vaccine","a":[218509,4441,0,4441]},
+{"c":"Health","s":"休息","p":["xiū","xi"],"k":"shyoh-shee","e":"To rest","x":"多休息。","xp":"Duō xiū xi.","xe":"Get more rest.","a":[227391,4833,5355,4049]},
+{"c":"Health","s":"睡觉","t":"睡覺","p":["shuì","jiào"],"k":"shway-jyaow","e":"To sleep","x":"我想睡觉。","xt":"我想睡覺。","xp":"Wǒ xiǎng shuì jiào.","xe":"I want to sleep.","a":[241628,4963,7184,4179]},
+{"c":"Health","s":"健康","p":["jiàn","kāng"],"k":"jyen-kahng","e":"Health, healthy","a":[257954,4833,0,7053]},
+{"c":"Health","s":"胃口","p":["wèi","kǒu"],"k":"way-koh","e":"Appetite","x":"他没有胃口。","xt":"他沒有胃口。","xp":"Tā méi yǒu wèi kǒu.","xe":"He has no appetite.","a":[269840,4702,8098,4441]},
+{"c":"Health","s":"最好","p":["zuì","hǎo"],"k":"dzway-haow","e":"It would be best to…","x":"你最好早一点回家。","xt":"你最好早一點回家。","xp":"Nǐ zuì hǎo zǎo yī diǎn huí jiā.","xe":"You'd best go home a bit early.","a":[287081,4833,11494,6530]},
+{"c":"Health","s":"宿醉","p":["sù","zuì"],"k":"soo-dzway","e":"Hangover","a":[309938,4702,0,4179]},
+{"c":"Measure words","s":"一个人","t":"一個人","p":["yī","ge","rén"],"k":"ee-guh-run","e":"个: people and most things","e2":"個: people and most things","v":"yí ge rén","x":"三个人。","xt":"三個人。","xp":"Sān ge rén.","xe":"Three people.","a":[0,5224,5747,7837]},
+{"c":"Measure words","s":"一本书","t":"一本書","p":["yī","běn","shū"],"k":"ee-bun-shoo","e":"本: books","e2":"本: books","v":"yì běn shū","x":"我买了一本书。","xt":"我買了一本書。","xp":"Wǒ mǎi le yī běn shū.","xe":"I bought a book.","a":[18808,5747,8751,3135]},
+{"c":"Measure words","s":"一张照片","t":"一張照片","p":["yī","zhāng","zhào","piān"],"k":"ee-jahng-jaow-pyen","e":"张: flat things (paper, photos, tables)","e2":"張: flat things (paper, photos, tables)","v":"yì zhāng zhào piān","x":"一张桌子。","xt":"一張桌子。","xp":"Yī zhāng zhuō zi.","xe":"A table.","a":[36441,6922,6661,5877]},
+{"c":"Measure words","s":"一杯茶","p":["yī","bēi","chá"],"k":"ee-bay-chah","e":"杯: cups and glasses","e2":"杯: cups and glasses","v":"yì bēi chá","x":"两杯咖啡。","xt":"兩杯咖啡。","xp":"Liǎng bēi kā fēi.","xe":"Two coffees.","a":[55901,5747,7445,6922]},
+{"c":"Measure words","s":"一碗饭","t":"一碗飯","p":["yī","wǎn","fàn"],"k":"ee-wahn-fahn","e":"碗: bowls","e2":"碗: bowls","v":"yì wǎn fàn","x":"一碗牛肉面。","xt":"一碗牛肉麵。","xp":"Yī wǎn niú ròu miàn.","xe":"A bowl of beef noodles.","a":[76015,5616,7706,4049]},
+{"c":"Measure words","s":"一家店","p":["yī","jiā","diàn"],"k":"ee-jyah-dyen","e":"家: shops, restaurants, companies","e2":"家: shops, restaurants, companies","v":"yì jiā diàn","x":"那家餐厅很好吃。","xt":"那家餐廳很好吃。","xp":"Nà jiā cān tīng hěn hǎo chī.","xe":"That restaurant is delicious.","a":[93386,5616,11233,9665]},
+{"c":"Measure words","s":"一支笔","t":"一支筆","p":["yī","zhī","bǐ"],"k":"ee-jr-bee","e":"支: pens, phones","e2":"支: pens, phones","v":"yì zhī bǐ","x":"我只要一支笔。","xt":"我只要一支筆。","xp":"Wǒ zhǐ yào yī zhī bǐ.","xe":"I only want one pen.","a":[119900,5486,8228,7967]},
+{"c":"Measure words","s":"一只猫","t":"一隻貓","p":["yī","zhī","māo"],"k":"ee-jr-maow","e":"只: most animals","e2":"只: most animals","v":"yì zhī māo","x":"两只狗。","xt":"兩隻狗。","xp":"Liǎng zhī gǒu.","xe":"Two dogs.","a":[141581,5355,5747,5877]},
+{"c":"Measure words","s":"一件衣服","p":["yī","jiàn","yī","fu"],"k":"ee-jyen-ee-foo","e":"件: clothes on top, items","e2":"件: clothes on top, items","v":"yí jiàn yī fu","x":"三件衣服。","xp":"Sān jiàn yī fu.","xe":"Three items of clothing.","a":[158560,6922,7314,9012]},
+{"c":"Measure words","s":"一间房间","t":"一間房間","p":["yī","jiān","fáng","jiān"],"k":"ee-jyen-fahng-jyen","e":"间: rooms","e2":"間: rooms","v":"yì jiān fáng jiān","x":"两间房间。","xt":"兩間房間。","xp":"Liǎng jiān fáng jiān.","xe":"Two rooms.","a":[181808,6792,6922,4179]},
+{"c":"Measure words","s":"一双筷子","t":"一雙筷子","p":["yī","shuāng","kuài","zi"],"k":"ee-shwahng-kwigh-dzz","e":"双: pairs","e2":"雙: pairs","v":"yì shuāng kuài zi","x":"一双鞋子。","xt":"一雙鞋子。","xp":"Yī shuāng xié zi.","xe":"A pair of shoes.","a":[199701,6661,6922,4179]},
+{"c":"Measure words","s":"一栋大楼","t":"一棟大樓","p":["yī","dòng","dà","lóu"],"k":"ee-doong-dah-loh","e":"栋: buildings","e2":"棟: buildings","v":"yí dòng dà lóu","x":"那栋大楼很高。","xt":"那棟大樓很高。","xp":"Nà dòng dà lóu hěn gāo.","xe":"That building is tall.","a":[217463,6530,9012,4441]},
+{"c":"Measure words","s":"一块蛋糕","t":"一塊蛋糕","p":["yī","kuài","dàn","gāo"],"k":"ee-kwigh-dahn-gaow","e":"块: pieces, chunks","e2":"塊: pieces, chunks","v":"yí kuài dàn gāo","x":"两块蛋糕。","xt":"兩塊蛋糕。","xp":"Liǎng kuài dàn gāo.","xe":"Two pieces of cake.","a":[237446,6661,7314,6792]},
+{"c":"Grammar","s":"很","p":["hěn"],"k":"hun","e":"Very","x":"很好。","xp":"Hěn hǎo.","xe":"Very good.","a":[0,3788,4441,3526]},
+{"c":"Grammar","s":"太…了","p":["tài","","le"],"k":"tigh-luh","e":"Too…!","x":"太贵了！","xt":"太貴了！","xp":"Tài guì le!","xe":"Too expensive!","a":[11755,5486,5616,2873]},
+{"c":"Grammar","s":"真","p":["zhēn"],"k":"jun","e":"Really","x":"真好吃！","xp":"Zhēn hǎo chī!","xe":"Really delicious!","a":[25730,3265,5747,3396]},
+{"c":"Grammar","s":"最","p":["zuì"],"k":"dzway","e":"Most","x":"我最喜欢茶。","xt":"我最喜歡茶。","xp":"Wǒ zuì xǐ huan chá.","xe":"I like tea the most.","a":[38138,3396,8228,3657]},
+{"c":"Grammar","s":"也","p":["yě"],"k":"yeh","e":"Also, too","x":"我也喜欢。","xt":"我也喜歡。","xp":"Wǒ yě xǐ huan.","xe":"I like it too.","a":[53419,2873,6530,5877]},
+{"c":"Grammar","s":"都","p":["dōu"],"k":"doh","e":"All, both","x":"他们都喜欢。","xt":"他們都喜歡。","xp":"Tā men dōu xǐ huan.","xe":"They all like it.","a":[68699,3135,7575,4833]},
+{"c":"Grammar","s":"比","p":["bǐ"],"k":"bee","e":"Compared to: A 比 B + adjective","e2":"Compared to: A 比 B + adjective","x":"今天比昨天热。","xt":"今天比昨天熱。","xp":"Jīn tiān bǐ zuó tiān rè.","xe":"Today is hotter than yesterday.","a":[84242,2873,9143,9665]},
+{"c":"Grammar","s":"没有…那么","t":"沒有…那麼","p":["méi","yǒu","","nà","me"],"k":"may-yoh-nah-muh","e":"Not as … as","x":"哥哥没有爸爸那么高。","xt":"哥哥沒有爸爸那麼高。","xp":"Gē ge méi yǒu bà ba nà me gāo.","xe":"My brother isn't as tall as Dad.","a":[105923,7445,11233,5355]},
+{"c":"Grammar","s":"因为…所以","t":"因為…所以","p":["yīn","wèi","","suǒ","yǐ"],"k":"een-way-swaw-ee","e":"Because…, so…","v":"yīn wèi suó yǐ","x":"因为我饿，所以我吃。","xt":"因為我餓，所以我吃。","xp":"Yīn wèi wǒ è, suǒ yǐ wǒ chī.","xe":"I'm eating because I'm hungry.","a":[129956,8490,12930,6269]},
+{"c":"Grammar","s":"是不是","p":["shì","bù","shì"],"k":"shr-boo-shr","e":"Yes-or-no question: verb + 不 + verb","e2":"Yes-or-no question: verb + 不 + verb","v":"shì bú shì","x":"你是不是美国人？","xt":"你是不是美國人？","xp":"Nǐ shì bù shì měi guó rén?","xe":"Are you American?","a":[157645,5486,9665,10579]},
+{"c":"Grammar","s":"不","p":["bù"],"k":"boo","e":"Don't, not (present, future, habits)","x":"我不吃肉。","xp":"Wǒ bù chī ròu.","xe":"I don't eat meat.","a":[183375,3135,6400,5616]},
+{"c":"Grammar","s":"没","t":"沒","p":["méi"],"k":"may","e":"Didn't (past)","x":"我没吃。","xt":"我沒吃。","xp":"Wǒ méi chī.","xe":"I didn't eat.","a":[198526,3265,5486,3135]},
+{"c":"Grammar","s":"的","p":["de"],"k":"duh","e":"Shows possession or links a description","x":"这是我的书。","xt":"這是我的書。","xp":"Zhè shì wǒ de shū.","xe":"This is my book.","a":[210412,3265,6922,10710]},
+{"c":"Grammar","s":"过","t":"過","p":["guo"],"k":"gwaw","e":"Have done before","x":"你吃过小笼包吗？","xt":"你吃過小籠包嗎？","xp":"Nǐ chī guo xiǎo lóng bāo ma?","xe":"Have you ever had soup dumplings?","a":[231309,3265,10057,5486]},
+{"c":"Grammar","s":"了","p":["le"],"k":"luh","e":"Done, or things have changed","x":"我吃了。","xp":"Wǒ chī le.","xe":"I ate.","a":[250117,2873,5224,9926]},
+{"c":"Grammar","s":"在","p":["zài"],"k":"dzigh","e":"Doing right now (在 + verb)","e2":"Doing right now (在 + verb)","x":"我在吃饭。","xt":"我在吃飯。","xp":"Wǒ zài chī fàn.","xe":"I'm eating.","a":[268140,3004,6530,5355]},
+{"c":"Grammar","s":"要是…就","p":["yào","shi","","jiù"],"k":"yaow-shr-jyoh","e":"If…, then…","x":"要是我有钱，我就买房子。","xt":"要是我有錢，我就買房子。","xp":"Yào shi wǒ yǒu qián, wǒ jiù mǎi fáng zi.","xe":"If I had money, I'd buy a house.","a":[283029,7837,15020,4441]},
+{"c":"Grammar","s":"一…就","p":["yī","","jiù"],"k":"ee-jyoh","e":"As soon as…","x":"我一回家就吃饭。","xt":"我一回家就吃飯。","xp":"Wǒ yī huí jiā jiù chī fàn.","xe":"I eat as soon as I get home.","a":[310327,6530,10057,5224]},
+{"c":"Grammar","s":"一边…一边","t":"一邊…一邊","p":["yī","biān","","yī","biān"],"k":"ee-byen-ee-byen","e":"Doing two things at once","v":"yì biān yì biān","x":"一边走路，一边听歌。","xt":"一邊走路，一邊聽歌。","xp":"Yī biān zǒu lù, yī biān tīng gē.","xe":"Walking while listening to music.","a":[332138,7575,12147,8882]},
+{"c":"Grammar","s":"先…再","p":["xiān","","zài"],"k":"shyen-dzigh","e":"First…, then…","x":"先吃饭，再打电话。","xt":"先吃飯，再打電話。","xp":"Xiān chī fàn, zài dǎ diàn huà.","xe":"Eat first, then make the call.","a":[360742,6139,12147,5486]},
+{"c":"Grammar","s":"从…到","t":"從…到","p":["cóng","","dào"],"k":"tsoong-daow","e":"From…to…","x":"从九点到五点。","xt":"從九點到五點。","xp":"Cóng jiǔ diǎn dào wǔ diǎn.","xe":"From nine to five.","a":[384514,6792,9796,4049]},
+{"c":"Grammar","s":"把","p":["bǎ"],"k":"bah","e":"Moves the object before the verb","x":"我把牛肉面吃了。","xt":"我把牛肉麵吃了。","xp":"Wǒ bǎ niú ròu miàn chī le.","xe":"I ate up the beef noodles.","a":[405151,3004,10449,10188]},
+{"c":"Grammar","s":"是…的","p":["shì","","de"],"k":"shr-duh","e":"Stresses when, where or how","x":"他是昨天到台湾的。","xt":"他是昨天到台灣的。","xp":"Tā shì zuó tiān dào tái wān de.","xe":"It was yesterday that he got to Taiwan.","a":[428792,5877,11755,8882]},
+{"c":"Grammar","s":"得","p":["de"],"k":"duh","e":"Links a verb to how well it's done","x":"他中文说得很好。","xt":"他中文說得很好。","xp":"Tā zhōng wén shuō de hěn hǎo.","xe":"He speaks Chinese very well.","a":[455306,2743,10057,10188]},
+{"c":"Grammar","s":"越来越","t":"越來越","p":["yuè","lái","yuè"],"k":"yweh-ligh-yweh","e":"More and more","x":"越来越贵。","xt":"越來越貴。","xp":"Yuè lái yuè guì.","xe":"More and more expensive.","a":[478294,5094,6530,5355]},
+{"c":"Grammar","s":"吧","p":["ba"],"k":"bah","e":"Let's…, softens a suggestion","x":"我们去喝咖啡吧。","xt":"我們去喝咖啡吧。","xp":"Wǒ men qù hē kā fēi ba.","xe":"Let's go get coffee.","a":[495273,3526,9535,9665]},
+{"c":"Grammar","s":"呢","p":["ne"],"k":"nuh","e":"And you? What about…?","x":"我很好，你呢？","xp":"Wǒ hěn hǎo, nǐ ne?","xe":"I'm good, how about you?","a":[517999,2743,8882,7445]},
+{"c":"Grammar","s":"好学","t":"好學","p":["hǎo","xué"],"k":"haow-shyweh","e":"好 + verb: easy or nice to do","e2":"好 + verb: easy or nice to do","x":"中文好学吗？","xt":"中文好學嗎？","xp":"Zhōng wén hǎo xué ma?","xe":"Is Chinese easy to learn?","a":[537069,4571,7575,8882]},
+{"c":"Grammar","s":"多喝水","p":["duō","hē","shuǐ"],"k":"dwaw-huh-shway","e":"多 + verb: do more of it","e2":"多 + verb: do more of it","x":"生病要多喝水。","xp":"Shēng bìng yào duō hē shuǐ.","xe":"Drink more water when you're sick.","a":[558097,6269,9535,7184]},
+{"c":"Grammar","s":"怎么样","t":"怎麼樣","p":["zěn","me","yàng"],"k":"dzun-muh-yahng","e":"How about it? How was it?","x":"明天去打球，怎么样？","xt":"明天去打球，怎麼樣？","xp":"Míng tiān qù dǎ qiú, zěn me yàng?","xe":"How about playing ball tomorrow?","a":[581085,4833,12016,7184]}
+];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('pm-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pm-'+k,JSON.stringify(v))}catch{}}};
+const DAY=864e5,GAP=[0,1,2,4,8,16,32],TOP='All topics',CATS=[...new Set(C.map(c=>c.c))],IX=new Map(C.map((c,i)=>[c.s,i]));
+const S=Object.assign({front:'zh',script:'t',voice:'rec',rate:'0.8',n:'10',auto:false,topic:TOP,len:true,lex:false,view:'study'},ls.get('set',{}));
+if(!ls.get('trad',0)){S.script='t';ls.set('trad',1)}
+if(!ls.get('rec',0)){S.voice='rec';ls.set('rec',1)}
+if(S.topic!==TOP&&!CATS.includes(S.topic))S.topic=TOP;
+let P=ls.get('prog',{}),ses=ls.get('ses',null),shown=false,last=null;
+const keep=()=>ls.set('set',S);
+const hz=c=>S.script==='t'?c.t||c.s:c.s,ehz=c=>S.script==='t'?c.xt||c.x:c.x;
+const pool=t=>C.map((c,i)=>i).filter(i=>t===TOP||C[i].c===t);
+/* tones */
+const TM={};['āēīōūǖ','áéíóúǘ','ǎěǐǒǔǚ','àèìòùǜ'].forEach((s,t)=>[...s].forEach(c=>TM[c]=t+1));
+const tone=s=>{for(const c of s)if(TM[c])return TM[c];return 0};
+const LINE=['M20 13h.1','M6 5H40','M6 18L40 4','M6 9Q17 26 24 17T40 5','M6 4L40 19'];
+const ln=t=>`<svg viewBox="0 0 46 23" class="t${t}" aria-hidden="true"><path d="${LINE[t]}" fill="none" stroke="currentColor" stroke-width="${t?3.5:7}" stroke-linecap="round"/></svg>`;
+const col=p=>p.filter(Boolean).map(x=>`<span class="t${tone(x)}">${x}</span>`).join(' ');
+const word=c=>{const h=[...hz(c)],n=h.length,f=n<3?84:n<4?70:n<5?58:n<8?46:38;
+ return `<div class="word" style="--fs:${f}px">${h.map((x,i)=>`<div class="syl"><span class="han" lang="zh">${x}</span>${c.p[i]?ln(tone(c.p[i]))+`<span class="t${tone(c.p[i])}">${c.p[i]}</span>`:''}</div>`).join('')}</div>`};
+const like=c=>`<p class="like">Sounds like <b>${c.k}</b></p>${c.v?`<p class="like">Said aloud as <b>${c.v}</b></p>`:''}`;
+const SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8M18.500 5a9 9 0 010 14" stroke="currentColor" stroke-width="2" fill-rule="evenodd"/></svg>';
+const ex=c=>c.x?`<button class="ex" data-say="x"><span class="han" lang="zh">${ehz(c)}</span><em>${c.xp}</em><span>${esc(c.xe)}</span></button>`:'';
+const mean=c=>S.script==='t'&&c.e2||c.e;
+/* speech */
+const SS=window.speechSynthesis;let tts=null,utt=null,vs=[],mt;
+const lv=()=>{vs=SS?SS.getVoices():[]};if(SS){lv();SS.addEventListener?.('voiceschanged',lv)}
+const norm=l=>l.replace('_','-').toLowerCase();
+function voice(l){const m=vs.filter(v=>norm(v.lang)===l.toLowerCase());return m.find(v=>/mei-?jia|ting-?ting|samantha/i.test(v.name))||m[0]||vs.find(v=>norm(v.lang).startsWith(l.slice(0,2)))}
+function msg(t){$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(mt);if(t)mt=setTimeout(()=>msg(''),6000)}
+/* recorded sound: one mp3 per topic, each clip cut out by its byte range */
+const AU=new Audio(),[TN,SIL]=[[[0,3265],[3265,3526],[6791,3265],[10056,3396],[13452,4310]],"data:audio/mpeg;base64,//NQxAAAAANIAAAAAExBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMFVVVVVVVVVVVVVVVf/zUsR1AAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjBVVVVVVVVVVVVVVVVV//NSxIkAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMFVVVVVVVVVVVVVVVVX/81DEigAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVV//NSxIkAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/81LEiQAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=="];AU.preload='auto';let BUF={},JOB={},url='',fin=null;
+const file=c=>'audio/'+CATS.indexOf(c.c)+'.mp3';
+function load(f){return JOB[f]??=fetch(f).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>BUF[f]=b).catch(e=>{delete JOB[f];throw e})}
+async function loadAll(){const a=['audio/tones.mp3',...CATS.map((c,i)=>'audio/'+i+'.mp3')],own=S.topic===TOP?0:CATS.indexOf(S.topic)+1;if(own)a.unshift(...a.splice(own,1));
+ let n=0;for(const f of a){try{await load(f);n++}catch{}$('sound').textContent=n===a.length?'All sound is loaded and works without a signal.':`Loading sound: ${n} of ${a.length} parts.`}
+ if(n<a.length)$('sound').textContent=`${n} of ${a.length} sound parts loaded. The rest load when you are back online.`}
+function out(b){return new Promise(ok=>{fin?.(false);let t;const end=r=>{if(fin!==end)return;fin=null;clearTimeout(t);ok(r)};fin=end;
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));
+ AU.onended=()=>end(true);AU.onerror=()=>{if(fin===end)msg('That sound could not play.');end(false)};
+ AU.src=url;AU.preservesPitch=true;AU.playbackRate=AU.defaultPlaybackRate=+S.rate/.8;t=setTimeout(()=>end(false),20000);
+ AU.play().catch(e=>{if(fin!==end)return;if(e.name!=='AbortError')msg('Sound was blocked ('+e.name+'). Tap once more.');end(false)})})}
+let want=0;
+function rec(f,o,n,alt){const w=++want,b=BUF[f];if(b)return out(b.slice(o,o+n));
+ fin?.(false);AU.onended=AU.onerror=null;AU.src=SIL;AU.play().catch(()=>{});msg('Loading sound…');
+ return load(f).then(b=>{msg('');return w===want?out(b.slice(o,o+n)):false},()=>{if(w!==want)return false;msg('');return alt()})}
+const cut=(c,k)=>{const [o,w,x,e]=c.a;return k==='w'?[o,w]:k==='x'?[o+w,x]:[o+w+x,e]};
+function hush(){want++;AU.pause();fin?.(false);try{SS?.cancel()}catch{}try{tts?.stop()}catch{}}
+function say(text,lang){
+ const rate=lang==='en-US'?1:+S.rate,v=voice(lang);
+ if(SS&&(v||!vs.length&&!tts))return new Promise(ok=>{
+  if(SS.speaking||SS.pending)SS.cancel();
+  let t,end=r=>{clearTimeout(t);ok(r)};const u=utt=new SpeechSynthesisUtterance(text);u.lang=v?.lang||lang;if(v)u.voice=v;u.rate=rate;
+  u.onend=()=>end(true);u.onerror=e=>{if(!/cancel|interrupt/.test(e.error))msg('Sound could not play. Tap the speaker to try again.');end(false)};
+  t=setTimeout(()=>end(true),3500+text.length*600);SS.speak(u)});
+ if(tts)return tts.speak(text,{rate:Math.max(.7,rate)}).then(()=>true,()=>{msg('Sound could not play. Check your connection.');return false});
+ msg('This device has no Mandarin voice installed. See Settings for how to add one.');return Promise.resolve(false)}
+const zh=(c,k)=>{const sx=k==='x'||c.c==='Grammar'&&c.x;if(S.voice==='rec')return rec(file(c),...cut(c,sx?'x':'w'),()=>phone(c,k,'zh-TW'));return phone(c,k,S.voice)};
+const eng=c=>S.voice==='rec'?rec(file(c),...cut(c,'e'),()=>say(c.e,'en-US')):say(c.e.replace(/\(.*?\)/g,'').replace(/[\u4e00-\u9fff+…]/g,' '),'en-US');
+const phone=(c,k,vo)=>{const tr=vo==='zh-TW';let t=k==='x'||c.c==='Grammar'&&c.x?(tr?c.xt||c.x:c.x):(tr?c.t||c.s:c.s);return say(t.replace(/…/g,'，'),vo)};
+/* study */
+const now=()=>Date.now(),got=i=>P[C[i].s]?.b>0;
+function start(){const a=pool(S.topic),n=+S.n,due=a.filter(i=>P[C[i].s]&&P[C[i].s].d<=now()).sort((x,y)=>P[C[x].s].d-P[C[y].s].d),nw=a.filter(i=>!P[C[i].s]);
+ const mix=due.slice(0,nw.length?Math.ceil(n*.7):n);let q=[...mix,...nw].slice(0,n);
+ if(q.length<n)q=[...q,...a.filter(i=>!q.includes(i)).sort((x,y)=>(P[C[x].s]?.d||0)-(P[C[y].s]?.d||0))].slice(0,n);
+ ses={q:q.map(i=>C[i].s),n:q.length,done:0,miss:0,topic:S.topic};last=null;shown=false;ls.set('ses',ses)}
+const cur=()=>C[IX.get(ses.q[0])];
+function study(play){
+ const a=pool(S.topic),g=a.filter(got).length;
+ for(const b of [$('topic'),$('topic2')])b.firstElementChild.textContent=S.topic;
+ $('topic').lastElementChild.textContent=`${g} of ${a.length} learned`;
+ const at=i=>`calc(4px + (100% - 8px) * ${ses.n>1?i/(ses.n-1):0})`,d=ses.done;
+ $('track').setAttribute('aria-label',`${d} of ${ses.n} cards done`);
+ $('track').innerHTML=`<b style="width:calc((100% - 8px) * ${ses.n>1?Math.min(d,ses.n-1)/(ses.n-1):0})"></b>`+Array.from({length:ses.n},(_,i)=>`<i style="left:${at(i)}" class="${i<d?'d':i===d?'n':''}"></i>`).join('');
+ const u=`<button id="undo" ${last?'':'disabled'}>Undo</button>`;
+ $('card').className=shown?'up':'';
+ if(!ses.q.length){$('card').innerHTML=`<div><p class="mean" style="font-size:34px">End of the line</p><p class="like" style="margin-top:10px">${ses.n} cards done, ${ses.miss?ses.miss+' needed another look':'all right the first time'}.</p><p class="like">Words come back just before you're likely to forget them.</p></div>`;
+  $('acts').innerHTML=u+'<button class="go" id="again">Start another trip</button>';return}
+ const c=cur(),en=S.front==='en',play1=`<button class="play" data-say="w">${SP}${c.c==='Grammar'?'Hear it in a sentence':'Hear it'}</button>`;
+ $('card').innerHTML='<div>'+(en?`<p class="mean">${esc(mean(c))}</p>${shown?`<div class="ans">${word(c)+like(c)+play1+ex(c)}</div>`:`<p class="like">${c.c}</p>`}`
+  :word(c)+like(c)+play1+(shown?`<div class="ans"><p class="mean">${esc(mean(c))}</p>${ex(c)}</div>`:''))+'</div>';
+ $('acts').innerHTML=u+(shown?'<button id="no">Again</button><button id="yes" class="go">Got it</button>':`<button id="show" class="go">${en?'Show Chinese':'Show meaning'}</button>`);
+ if(shown){const r=$('card').querySelector('.ans');if(r&&!en)r.scrollIntoView({block:'nearest'})}else $('card').scrollTop=0;
+ if(play&&S.auto&&(en?shown:!shown))zh(c)}
+function grade(ok){const k=ses.q[0],o=P[k];last={k,o,ses:JSON.stringify(ses)};
+ ses.q.shift();const again=ses.bad?.includes(k);
+ if(ok){const b=again?1:Math.min((o?.b||0)+1,6);P[k]={b,d:now()+GAP[b]*DAY-36e5*4,u:now()};ses.done++}
+ else{P[k]={b:0,d:now(),u:now()};if(!again){ses.miss++;(ses.bad??=[]).push(k)}ses.q.splice(Math.min(3,ses.q.length),0,k)}
+ shown=false;hush();save();study(true)}
+function undo(){if(!last)return;const {k,o}=last;P[k]=o?{...o,u:now()}:{b:0,d:0,u:now()};ses=JSON.parse(last.ses);last=null;shown=true;save();study()}
+/* saving */
+let db=null,me=null,st,busy=false;
+function save(){ls.set('prog',P);ls.set('ses',ses);clearTimeout(st);st=setTimeout(sync,3000)}
+function merge(o){let ch=false;for(const k in o)if(IX.has(k)&&o[k]?.u&&(!P[k]||o[k].u>P[k].u)){P[k]={b:+o[k].b||0,d:+o[k].d||0,u:+o[k].u||0};ch=true}return ch}
+async function sync(){if(!db||!me||busy)return;busy=true;
+ try{const r=db.doc('data/users/'+me+'/progress'),s=await r.get(),old=s.exists?s.data().j:'';
+  const ch=old?merge(JSON.parse(old)):false;if(ch){ls.set('prog',P);if(!shown)study()}
+  if(!s.metadata?.fromCache){const j=JSON.stringify(P);if(j!==old&&j!=='{}')await r.set({j});$('saved').textContent='Progress is saved to your account, so it follows you to other devices.'}}catch{}
+ busy=false}
+addEventListener('online',()=>{sync();loadAll()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&st)sync()});
+(async()=>{const u=self.claude?.use;if(!u)return;
+ u('tts').then(t=>tts=t).catch(()=>{});
+ try{const [d,w]=await Promise.all([u('db'),u('user')]);if(d&&w){me=await w.id();db=d;sync()}}catch{}})();
+/* listen */
+let li=ls.get('li',0),run=0;
+const LP=()=>pool(S.topic),lc=()=>{const a=LP();li=((li%a.length)+a.length)%a.length;return C[a[li]]};
+function listen(){const c=lc();ls.set('li',li);$('l-card').innerHTML=`<div>${word(c)+like(c)}<div class="ans"><p class="mean">${esc(mean(c))}</p>${ex(c)}</div><p class="like" style="margin-top:14px">${li+1} of ${LP().length}</p></div>`;$('l-play').textContent=run?'Pause':'Play'}
+let tok=0;const nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function go(){const t=++tok;run=1;let bad=0;
+ while(t===tok){const c=lc();listen();const ok=await zh(c);if(t!==tok)return;
+  bad=ok?0:bad+1;if(bad>1){stop();return}
+  await nap(1200);if(t!==tok)return;
+  if(S.len){await eng(c);if(t!==tok)return;await nap(500);if(t!==tok)return}
+  await zh(c);if(t!==tok)return;
+  if(S.lex&&c.x&&c.c!=='Grammar'){await nap(700);if(t!==tok)return;await zh(c,'x');if(t!==tok)return}
+  await nap(1300);if(t!==tok)return;li++}}
+function stop(){tok++;run=0;hush();if(S.view==='listen')listen()}
+function step(n){const r=run;tok++;hush();li+=n;if(r)go();else listen()}
+/* words */
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const HAY=C.map(c=>[c.s,c.t||'',flat(c.p.join('')),flat(c.p.join(' ')),c.e.toLowerCase(),c.c.toLowerCase()].join('|'));
+function words(){const q=flat($('q').value.trim());let g='',h='';
+ C.forEach((c,i)=>{if(q&&!HAY[i].includes(q))return;if(c.c!==g)h+=`<h2>${esc(g=c.c)}</h2>`;h+=`<button data-i="${i}"><span class="han" lang="zh">${hz(c)}</span><span class="p">${col(c.p)}</span><span class="e">${esc(mean(c))}</span></button>`});
+ $('list').innerHTML=h||'<p class="note">No words match. Try English, or pinyin without tone marks.</p>'}
+/* views */
+function view(v){if(S.view!==v&&run)stop();S.view=v;keep();for(const x of ['study','listen','words'])$('v-'+x).hidden=x!==v;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+ if(v==='study')study();if(v==='listen')listen();if(v==='words'&&!$('list').firstChild)words()}
+function topics(){$('d-topic').querySelector('.db').innerHTML=[TOP,...CATS].map(t=>{const a=pool(t);return `<button data-t="${esc(t)}" aria-pressed="${t===S.topic}">${esc(t)}<small>${a.filter(got).length} of ${a.length} learned</small></button>`}).join('');$('d-topic').showModal()}
+const TL=[['妈','mā','First: high and flat, like holding a note'],['麻','má','Second: rises, like asking "huh?"'],['马','mǎ','Third: dips low, then lifts a little'],['骂','mà','Fourth: drops sharply, like a firm "no!"'],['吗','ma','Neutral: short and light, no tone mark. You hear it at the end of hǎo ma']];
+$('tonelist').innerHTML=TL.map(([h,p,d],i)=>{const t=(i+1)%5;return `<button class="tone" data-h="${i}">${ln(t)}<b class="t${t}">${p}</b><span>${d}</span></button>`}).join('')+'<p class="note">Tap a row to hear it. Tones can shift when words run together. Where that happens, the card shows how it is said aloud.</p>';
+const pm=t=>{$('p-msg').textContent=t;$('p-msg').hidden=false};
+async function pcopy(){const j=JSON.stringify(P);if(j==='{}')return pm('No progress to copy yet.');try{await navigator.clipboard.writeText(j);pm('Copied. Paste it into the other copy of the app.')}catch{$('p-in').value=j;$('p-in').select();pm('Your code is in the box above. Select all of it and copy.')}}
+function padd(){let o;try{o=JSON.parse($('p-in').value.trim())}catch{}if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).some(k=>IX.has(k)&&o[k]?.u))return pm('That is not a progress code. Copy it again and paste all of it.');
+ merge(o);$('p-in').value='';save();if(S.view==='study'){shown=false;study()}pm(`Done. You now have progress on ${Object.keys(P).length} cards.`)}
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+ if(!b){if(e.target.closest('#card')&&!shown&&ses.q.length&&!String(getSelection())){shown=true;study(true)}else if(e.target.tagName==='DIALOG')e.target.close();return}
+ const d=b.dataset;
+ if(d.v)view(d.v);else if('x' in d)b.closest('dialog').close();
+ else if(d.t){S.topic=d.t;keep();stop();li=0;start();$('d-topic').close();view(S.view)}
+ else if(d.say){const c=S.view==='listen'?(run&&stop(),lc()):cur();zh(c,d.say)}
+ else if(d.i)zh(C[d.i]);else if(d.h)S.voice==='rec'?rec('audio/tones.mp3',...TN[d.h],()=>say(TL[d.h][0],'zh-TW')):say(TL[d.h][0],S.voice);
+ else({show(){shown=true;study(true)},yes(){grade(true)},no(){grade(false)},undo,again(){start();study(true)},topic:topics,topic2:topics,'b-tones'(){$('d-tones').showModal()},'b-set'(){$('d-set').showModal()},'l-play'(){run?stop():go()},'p-copy':pcopy,'p-add':padd,'l-prev'(){step(-1)},'l-next'(){step(1)}})[b.id]?.()});
+$('q').addEventListener('input',words);
+document.addEventListener('keydown',e=>{if(S.view!=='study'||e.target.closest('input,select,dialog,button')||!ses.q.length)return;if(e.key===' '){e.preventDefault();if(shown)zh(cur());else{shown=true;study(true)}}else if(shown&&e.key==='ArrowRight')grade(true);else if(shown&&e.key==='ArrowLeft')grade(false)});
+for(const [i,k] of [['s-front','front'],['s-script','script'],['s-voice','voice'],['s-rate','rate'],['s-n','n'],['s-auto','auto'],['l-en','len'],['l-ex','lex']]){const el=$(i),x=el.type==='checkbox';if(x)el.checked=S[k];else el.value=S[k];
+ el.addEventListener('change',()=>{S[k]=x?el.checked:el.value;keep();if(k==='n')start();if(k==='script')$('list').innerHTML='';if(k!=='len'&&k!=='lex'){if(run)return;view(S.view)}})}
+if(!ses||ses.topic!==S.topic||ses.q.some(k=>!IX.has(k)))start();
+view(S.view);loadAll();navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+}
+</script></body></html>
