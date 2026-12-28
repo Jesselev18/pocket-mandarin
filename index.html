@@ -116,6 +116,7 @@ dialog::backdrop{background:#050a2899}
 <div class="set"><span>Move progress to another copy</span><button class="cp" id="p-copy">Copy code</button></div>
 <div class="set"><input id="p-in" placeholder="Paste a progress code" aria-label="Paste a progress code" autocomplete="off"><button class="cp" id="p-add">Add</button></div>
 <p class="note" id="p-msg" role="status" hidden></p>
+<p class="note">Version: Taiwan voice, Dec 28</p>
 <p class="note" id="sound">Sound uses your phone's own Taiwan Mandarin voice. If it is silent, turn off silent mode and turn the volume up.</p>
 </div></dialog>
 <script>
@@ -906,6 +907,6 @@ document.addEventListener('keydown',e=>{if(S.view!=='study'||e.target.closest('i
 for(const [i,k] of [['s-front','front'],['s-script','script'],['s-rate','rate'],['s-n','n'],['s-auto','auto'],['l-en','len'],['l-ex','lex']]){const el=$(i),x=el.type==='checkbox';if(x)el.checked=S[k];else el.value=S[k];
  el.addEventListener('change',()=>{S[k]=x?el.checked:el.value;keep();if(k==='n')start();if(k==='script')$('list').innerHTML='';if(k!=='len'&&k!=='lex'){if(run)return;view(S.view)}})}
 if(!ses||ses.topic!==S.topic||ses.q.some(k=>!IX.has(k)))start();
-view(S.view);navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+view(S.view);const SW=navigator.serviceWorker,T0=Date.now();if(SW){let had=!!SW.controller,due=false;const re=()=>{if(due&&(document.hidden||(Date.now()-T0<15000&&!run)))location.reload()};SW.addEventListener('controllerchange',()=>{if(!had){had=true;return}due=true;re()});document.addEventListener('visibilitychange',()=>{re();if(!document.hidden)SW.getRegistration().then(r=>r?.update()).catch(()=>{})});SW.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}navigator.storage?.persist?.().catch(()=>{});
 }
 </script></body></html>
