@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pocket Mandarin</title>
-<meta name="claude:search" content="A phone-sized Mandarin vocabulary trainer with 637 words and phrases in 28 topics. Each card shows the characters, pinyin, a tone line for every syllable, a sounds-like spelling, spoken audio, the English meaning and an example sentence. Study in ten-card trips with spaced repetition, listen hands-free, or search the word list. Cobalt blue and yellow, styled like a metro sign. Also called Chinese flashcards.">
+<meta name="claude:search" content="A phone-sized Mandarin vocabulary trainer with 637 words and phrases in 28 topics. Each card shows the characters, pinyin, a tone line for every syllable, a sounds-like spelling, spoken audio, the English meaning and an example sentence. Study in ten-card trips with spaced repetition, listen hands-free, search the word list, or look up new words in an offline dictionary. Cobalt blue and yellow, styled like a metro sign. Also called Chinese flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1f41d8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mandarin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -83,12 +83,21 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--go);margin:0}
 #list h2{font-size:17px;padding:18px 0 4px}
 #list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);align-items:center}
 #list .han{font-size:22px;line-height:1.2}#list .p{font-size:15px;font-weight:600}#list .e{grid-row:1/3;grid-column:2;font-size:15px}
+#tq{width:100%;height:48px;border-radius:14px;border:0;padding:0 16px;background:var(--card);color:var(--ink)}#tq::-webkit-search-cancel-button{display:none}#tq::placeholder{color:var(--mute)}
+.qw{display:flex;gap:8px;margin:6px 0 10px}.qw .cp{height:48px;border-radius:14px;color:var(--ink)}
+#tlist{flex:1;min-height:0;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:4px 16px 20px}
+#tlist h2{font-size:17px;padding:16px 0 4px}
+#tlist button[data-r]{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2px 12px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);align-items:center;min-height:60px}
+#tlist .han{font-size:24px;line-height:1.2}#tlist .p{font-size:15px;font-weight:600}#tlist .e{grid-row:1/3;grid-column:2;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#t-g{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0 -16px;background:var(--go);color:#10163a;font-weight:700;text-decoration:none}#t-g[hidden]{display:none}
+#w-body{text-align:center}#w-body ul{margin:16px 0 0;padding:14px 0 0 20px;border-top:2px dashed var(--line);text-align:left}#w-body li{padding:2px 0}#w-body .row{display:flex;gap:10px;margin-top:18px}#w-body .row button{flex:1;height:54px;border-radius:16px;font-weight:700;background:light-dark(#e9edff,#2a3880)}#w-body .row .go{background:var(--go);color:#10163a}
 nav{display:flex;margin:0 -16px;border-top:1px solid #ffffff33}
 nav button{flex:1;height:56px;font-weight:600;color:var(--soft)}nav button[aria-current=true]{color:#fff;box-shadow:inset 0 4px var(--go)}
 </style>
 <main id="v-words" hidden><input id="q" type="search" placeholder="Search English, pinyin or characters" aria-label="Search words" autocomplete="off"><div id="list"></div></main>
+<main id="v-tr" hidden><div class="qw"><input id="tq" type="search" placeholder="Type English or Chinese" aria-label="Word to translate" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="search"><button class="cp" id="t-clear" hidden>Clear</button></div><div id="tlist"></div><a id="t-g" target="_blank" rel="noopener" hidden>Translate this in Google Translate</a></main>
 <p id="msg" role="status" hidden></p>
-<nav><button data-v="study">Study</button><button data-v="listen">Listen</button><button data-v="words">Words</button></nav>
+<nav><button data-v="study">Study</button><button data-v="listen">Listen</button><button data-v="words">Words</button><button data-v="tr">Translate</button></nav>
 </div>
 <style>
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:85%;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overflow-y:auto}
@@ -105,6 +114,7 @@ dialog::backdrop{background:#050a2899}
 .note{font-size:15px;color:var(--mute);padding-top:12px}
 </style>
 <dialog id="d-topic" aria-label="Choose a topic"><div class="dh"><h2>Choose a topic</h2><button data-x>Close</button></div><div class="db"></div></dialog>
+<dialog id="d-word" aria-label="Word"><div class="dh"><h2>Word</h2><button data-x>Close</button></div><div class="db" id="w-body"></div></dialog>
 <dialog id="d-tones" aria-label="The tones"><div class="dh"><h2>The tones</h2><button data-x>Close</button></div><div class="db" id="tonelist"></div></dialog>
 <dialog id="d-set" aria-label="Settings"><div class="dh"><h2>Settings</h2><button data-x>Close</button></div><div class="db">
 <label class="set">Card starts with<select id="s-front"><option value="zh">Chinese</option><option value="en">English</option></select></label>
@@ -116,7 +126,7 @@ dialog::backdrop{background:#050a2899}
 <div class="set"><span>Move progress to another copy</span><button class="cp" id="p-copy">Copy code</button></div>
 <div class="set"><input id="p-in" placeholder="Paste a progress code" aria-label="Paste a progress code" autocomplete="off"><button class="cp" id="p-add">Add</button></div>
 <p class="note" id="p-msg" role="status" hidden></p>
-<p class="note">Version: Dec 28, Taiwan recordings</p>
+<p class="note">Version: Dec 30, with Translate</p>
 <p class="note" id="sound">Loading sound…</p>
 <p class="note">The Chinese is a computer-generated Taiwan Mandarin voice.</p>
 </div></dialog>
@@ -763,10 +773,24 @@ const C=[
 ];
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('pm-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pm-'+k,JSON.stringify(v))}catch{}}};
-const DAY=864e5,GAP=[0,1,2,4,8,16,32],TOP='All topics',CATS=[...new Set(C.map(c=>c.c))],IX=new Map(C.map((c,i)=>[c.s,i]));
+const DAY=864e5,GAP=[0,1,2,4,8,16,32],TOP='All topics',CATS=[...new Set(C.map(c=>c.c))],IX=new Map(C.map((c,i)=>[c.s,i])),MINE='My words',CA=CATS.slice();
 const S=Object.assign({front:'zh',script:'t',voice:'rec',rate:'0.8',n:'10',auto:false,topic:TOP,len:true,lex:false,view:'study'},ls.get('set',{}));
 if(!ls.get('trad',0)){S.script='t';ls.set('trad',1)}
 S.voice='rec';
+/* dictionary helpers and saved words */
+const LK={"jie":"jyeh","yi":"ee","dui":"dway","ying":"eeng","she":"shuh","ding":"deeng","dian":"dyen","xia":"shyah","zi":"dzz","bu":"boo","xiao":"shyaow","xin":"sheen","shi":"shr","diu":"dyoh","zhong":"joong","tai":"tigh","yuan":"ywen","ze":"dzuh","gan":"gahn","er":"ar","jing":"jeeng","wu":"woo","cheng":"chung","xie":"shyeh","dai":"digh","zuo":"dzwaw","bing":"beeng","lai":"ligh","ge":"guh","guo":"gwaw","zheng":"jung","ce":"tsuh","ren":"run","ban":"bahn","yang":"yahng","tou":"toh","liang":"lyahng","da":"dah","hua":"hwah","jia":"jyah","lun":"lwun","gong":"goong","zai":"dzigh","dao":"daow","qie":"chyeh","fen":"fun","wei":"way","shu":"shoo","ru":"roo","jiu":"jyoh","xu":"shew","xian":"shyen","ke":"kuh","qian":"chyen","jin":"jeen","cha":"chah","na":"nah","dong":"doong","lao":"laow","yong":"yoong","tian":"tyen","ka":"kah","tong":"toong","kou":"koh","qi":"chee","ju":"jew","xiang":"shyahng","zhou":"joh","pin":"peen","hong":"hoong","hui":"hway","zhi":"jr","tuan":"twahn","hei":"hay","huo":"hwaw","zao":"dzaow","chang":"chahng","kong":"koong","kuai":"kwigh","ta":"tah","hu":"hoo","tu":"too","bi":"bee","duo":"dwaw","ye":"yeh","jian":"jyen","qing":"cheeng","wan":"wahn","tao":"taow","ji":"jee","wang":"wahng","ma":"mah","yao":"yaow","zhu":"joo","shen":"shun","cuo":"tswaw","ceng":"tsung","fan":"fahn","feng":"fung","shun":"shwun","xi":"shee","di":"dee","lu":"loo","nian":"nyen","si":"szz","sheng":"shung","du":"doo","lv":"lew","gu":"goo","xing":"sheeng","quan":"chywen","bian":"byen","zhan":"jahn","shou":"shoh","ba":"bah","hao":"haow","zhua":"jwah","pai":"pigh","bai":"bigh","fang":"fahng","mian":"myen","pang":"pahng","zu":"dzoo","ri":"rr","li":"lee","dan":"dahn","huang":"hwahng","geng":"gung","yue":"yweh","ben":"bun","gen":"gun","tiao":"tyaow","long":"loong","gai":"gigh","qiang":"chyahng","ming":"meeng","mu":"moo","ci":"tsz","han":"hahn","you":"yoh","zong":"dzoong","fu":"foo","qun":"chyewn","tan":"tahn","shui":"shway","yan":"yen","liu":"lyoh","chu":"choo","zhun":"jwun","suo":"swaw","liao":"lyaow","ran":"rahn","pie":"pyeh","jiao":"jyaow","mi":"mee","deng":"dung","jiang":"jyahng","lie":"lyeh","guan":"gwahn","bang":"bahng","gua":"gwah","nao":"naow","mai":"migh","shuo":"shwaw","gui":"gway","mao":"maow","chi":"chr","xue":"shyweh","lan":"lahn","biao":"byaow","fa":"fah","zou":"dzoh","shang":"shahng","ping":"peeng","an":"ahn","bei":"bay","lian":"lyen","chuan":"chwahn","zhen":"jun","men":"mun","re":"ruh","lei":"lay","ti":"tee","dang":"dahng","chou":"choh","tang":"tahng","chun":"chwun","cai":"tsigh","mei":"may","zhang":"jahng","niang":"nyahng","san":"sahn","kai":"kigh","xiu":"shyoh","bo":"bwaw","yin":"een","guang":"gwahng","qiu":"chyoh","bao":"baow","yun":"yewn","he":"huh","fei":"fay","wen":"wun","yu":"yew","cao":"tsaow","qu":"chew","duan":"dwahn","min":"meen","nuan":"nwahn","pao":"paow","chan":"chahn","pian":"pyen","piao":"pyaow","se":"suh","ling":"leeng","zang":"dzahng","su":"soo","zhai":"jigh","ai":"eye","ku":"koo","tie":"tyeh","jun":"jyewn","che":"chuh","tui":"tway","chong":"choong","a":"ah","pei":"pay","neng":"nung","hun":"hwun","chuang":"chwahng","pu":"poo","le":"luh","diao":"dyaow","po":"pwaw","wai":"why","shan":"shahn","gang":"gahng","xun":"shyewn","zhuo":"jwaw","lou":"loh","kuan":"kwahn","hai":"high","huan":"hwahn","pi":"pee","suan":"swahn","shai":"shigh","zhuang":"jwahng","nong":"noong","gou":"goh","gao":"gaow","chui":"chway","zhui":"jway","nai":"nigh","jue":"jyweh","xuan":"shywen","chen":"chun","luo":"lwaw","zhao":"jaow","die":"dyeh","zha":"jah","ya":"yah","de":"duh","ting":"teeng","bie":"byeh","qin":"cheen","shao":"shaow","que":"chyweh","kang":"kahng","ni":"nee","zhuan":"jwahn","kao":"kaow","kan":"kahn","miao":"myaow","tuo":"twaw","rong":"roong","pan":"pahn","qiao":"chyaow","heng":"hung","hen":"hun","mang":"mahng","zen":"dzun","me":"muh","pa":"pah","kui":"kway","huai":"hwigh","zhe":"juh","la":"lah","mo":"mwaw","zui":"dzway","man":"mahn","shuang":"shwahng","te":"tuh","juan":"jywen","qiong":"chyoong","meng":"mung","ruo":"rwaw","shuai":"shwigh","zan":"dzahn","guai":"gwigh","song":"soong","sui":"sway","hou":"hoh","niu":"nyoh","zun":"dzwun","hang":"hahng","sai":"sigh","cun":"tswun","gun":"gwun","e":"uh","nan":"nahn","ao":"aow","ning":"neeng","chao":"chaow","ou":"oh","ken":"kun","ruan":"rwahn","can":"tsahn","mou":"moh","fo":"fwaw","sha":"shah","weng":"wung","cong":"tsoong","bin":"been","kuo":"kwaw","nei":"nay","nv":"new","mie":"myeh","niao":"nyaow","kun":"kwun","cui":"tsway","luan":"lwahn","reng":"rung","cuan":"tswahn","lve":"lyweh","ha":"hah","lin":"leen","cang":"tsahng","rang":"rahng","rou":"roh","pen":"pun","sa":"sah","chai":"chigh","peng":"pung","gei":"gay","dun":"dwun","dou":"doh","rui":"rway","kuang":"kwahng","sou":"soh","pou":"poh","xiong":"shyoong","lang":"lahng","en":"un","ga":"gah","ang":"ahng","wa":"wah","teng":"tung","zei":"dzay","wo":"waw","tun":"twun","rao":"raow","cu":"tsoo","lia":"lyah","zeng":"dzung","sang":"sahng","sun":"swun","sen":"sun","nang":"nahng","seng":"sung","nuo":"nwaw","run":"rwun","nie":"nyeh","leng":"lung","zuan":"dzwahn","nu":"noo","za":"dzah","ca":"tsah","shua":"shwah","chuo":"chwaw","kei":"kay","cen":"tsun","nve":"nyweh","keng":"kung","fou":"foh","sao":"saow","bia":"byah","ne":"nuh","lo":"lwaw","o":"oh","dia":"dyah","beng":"bung","chuai":"chwigh","jiong":"jyoong","kua":"kwah","zhuai":"jwigh","nen":"nun","ei":"ay","dei":"day","tei":"tay","qia":"chyah","nin":"neen","shei":"shay","shuan":"shwahn","cou":"tsoh","sei":"say","miu":"myoh","zhei":"jay"};
+const V4={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
+const mk=(b,t)=>{b=b.replace('v','ü');if(!t||t>4)return b;let i=b.indexOf('a');if(i<0)i=b.indexOf('e');if(i<0)i=b.indexOf('ou');if(i<0)for(let j=0;j<b.length;j++)if('iouü'.includes(b[j]))i=j;return b.slice(0,i)+V4[b[i]][t-1]+b.slice(i+1)};
+const sand=(t,ys)=>{const a=ys.map(y=>+y.slice(-1)%5),n=[...a],c=[...t];
+ for(let k=0;k<a.length-1;k++){if(c[k]==='不'&&a[k+1]===4)n[k]=2;if(c[k]==='一'&&!(k&&'期十第'.includes(c[k-1]))&&!'月樓二三四五六七八九十'.includes(c[k+1]))n[k]=a[k+1]===4||c[k+1]==='個'?2:4}
+ for(let k=0;k<n.length;){let j=k;while(j<n.length&&n[j]===3)j++;for(let q=j-2;q>=k;q-=2)n[q]=2;k=Math.max(j,k+1)}return n};
+const card=m=>{const y=m.n.split(' '),n=sand(m.t,y),b=y.map(x=>x.slice(0,-1)),v=n.map((x,i)=>mk(b[i],x)).join(' '),p=y.map((x,i)=>mk(b[i],+x.slice(-1)));
+ return {c:MINE,s:m.s,t:m.t,p,k:b.map(x=>LK[x]||x).join('-'),v:v===p.join(' ')?'':v,e:m.e,n:m.n}};
+const good=m=>m&&/^[\u3400-\u9fffA-Za-z]{1,12}$/.test(m.t)&&/^[\u3400-\u9fffA-Za-z]{1,12}$/.test(m.s)&&/^([a-z]{1,6}[1-5])( [a-z]{1,6}[1-5])*$/.test(m.n)&&typeof m.e==='string'&&m.e.length<300;
+let MY=ls.get('my',[]).filter(good);
+function mine(){for(let i=C.length;i--;)if(C[i].c===MINE)C.splice(i,1);const have=new Set(C.map(c=>c.s));for(const m of MY)if(!have.has(m.s)){have.add(m.s);C.push(card(m))}
+ IX.clear();C.forEach((c,i)=>IX.set(c.s,i));CATS.splice(0,CATS.length,...(C.some(c=>c.c===MINE)?[MINE]:[]),...CA)}
+mine();
 if(S.topic!==TOP&&!CATS.includes(S.topic))S.topic=TOP;
 let P=ls.get('prog',{}),ses=ls.get('ses',null),shown=false,last=null;
 const keep=()=>ls.set('set',S);
@@ -783,7 +807,8 @@ const word=c=>{const h=[...hz(c)],n=h.length,f=n<3?84:n<4?70:n<5?58:n<8?46:38;
 const like=c=>`<p class="like">Sounds like <b>${c.k}</b></p>${c.v?`<p class="like">Said aloud as <b>${c.v}</b></p>`:''}`;
 const SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8M18.500 5a9 9 0 010 14" stroke="currentColor" stroke-width="2" fill-rule="evenodd"/></svg>';
 const ex=c=>c.x?`<button class="ex" data-say="x"><span class="han" lang="zh">${ehz(c)}</span><em>${c.xp}</em><span>${esc(c.xe)}</span></button>`:'';
-const mean=c=>S.script==='t'&&c.e2||c.e;
+const nice=e=>e.split('/').slice(0,3).join('; ');
+const mean=c=>c.n?nice(c.e):S.script==='t'&&c.e2||c.e;
 /* speech */
 const SS=window.speechSynthesis;let tts=null,utt=null,vs=[],mt;
 const lv=()=>{vs=SS?SS.getVoices():[]};if(SS){lv();SS.addEventListener?.('voiceschanged',lv)}
@@ -792,9 +817,9 @@ function voice(l){const m=vs.filter(v=>norm(v.lang)===l.toLowerCase());return m.
 function msg(t){$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(mt);if(t)mt=setTimeout(()=>msg(''),6000)}
 /* recorded sound: one mp3 per topic, each clip cut out by its byte range */
 const AU=new Audio(),[TN,SIL]=[[[0,2880],[2880,2700],[5580,2520],[8100,2880],[10980,4860]],"data:audio/mpeg;base64,//NYxAAAAANIAAAAAExBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NYxFgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NYxFgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NYxFgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NYxFgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"];AU.preload='auto';let BUF={},JOB={},url='',fin=null;
-const file=c=>'audio/'+CATS.indexOf(c.c)+'.mp3';
+const file=c=>'audio/'+CA.indexOf(c.c)+'.mp3';
 function load(f){return JOB[f]??=fetch(f).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>BUF[f]=b).catch(e=>{delete JOB[f];throw e})}
-async function loadAll(){const a=['audio/tones.mp3',...CATS.map((c,i)=>'audio/'+i+'.mp3')],own=S.topic===TOP?0:CATS.indexOf(S.topic)+1;if(own)a.unshift(...a.splice(own,1));
+async function loadAll(){const a=['audio/tones.mp3',...CA.map((c,i)=>'audio/'+i+'.mp3')],own=CA.indexOf(S.topic)+1;if(own)a.unshift(...a.splice(own,1));
  let n=0;for(const f of a){try{await load(f);n++}catch{}$('sound').textContent=n===a.length?'All sound is loaded and works without a signal.':`Loading sound: ${n} of ${a.length} parts.`}
  if(n<a.length)$('sound').textContent=`${n} of ${a.length} sound parts loaded. The rest load when you are back online.`}
 function out(b){return new Promise(ok=>{fin?.(false);let t;const end=r=>{if(fin!==end)return;fin=null;clearTimeout(t);ok(r)};fin=end;
@@ -816,8 +841,15 @@ function say(text,lang){
   u.onend=()=>end(true);u.onerror=e=>{if(!/cancel|interrupt/.test(e.error))msg('Sound could not play. Tap the speaker to try again.');end(false)};
   t=setTimeout(()=>end(true),3500+text.length*600);SS.speak(u)});
   msg('This phone is not offering a Taiwan Mandarin voice to the app.');return Promise.resolve(false)}
-const zh=(c,k)=>{const sx=k==='x'||c.c==='Grammar'&&c.x;if(S.voice==='rec')return rec(file(c),...cut(c,sx?'x':'w'),()=>phone(c,k,'zh-TW'));return phone(c,k,S.voice)};
-const eng=c=>S.voice==='rec'?rec(file(c),...cut(c,'e'),()=>say(c.e,'en-US')):say(c.e.replace(/\(.*?\)/g,'').replace(/[\u4e00-\u9fff+…]/g,' '),'en-US');
+let DA=null;const DJ=()=>DA?Promise.resolve(DA):fetch('dict-audio.json').then(r=>r.json()).then(j=>DA=j);
+/* a dictionary word: its own recording if it has one, otherwise its syllables one after another */
+function dsay(c){const w=++want,go2=()=>{const h=DA.w[c.t||c.s];if(h){const b=BUF['audio/dict.mp3'];return b&&out(b.slice(h[0],h[0]+h[1]))}
+  const b=BUF['audio/syl.mp3'];if(!b)return;const y=c.n.split(' '),n=sand(c.t||c.s,y),bits=y.map((x,i)=>{const q=x.slice(0,-1),a=DA.s[q+n[i]]||DA.s[q+(n[i]?0:4)]||DA.s[q+'1'];return a&&b.slice(a[0],a[0]+a[1])}).filter(Boolean);return bits.length?out(new Blob(bits)):Promise.resolve(false)};
+ const f=()=>DA.w[c.t||c.s]?'audio/dict.mp3':'audio/syl.mp3';if(DA&&BUF[f()])return go2();
+ fin?.(false);AU.onended=AU.onerror=null;AU.src=SIL;AU.play().catch(()=>{});msg('Loading sound…');
+ return DJ().then(()=>load(f())).then(()=>{msg('');return w===want?go2():false},()=>{if(w===want)msg('That sound needs a connection the first time.');return false})}
+const zh=(c,k)=>{if(c.n&&!c.a)return dsay(c);const sx=k==='x'||c.c==='Grammar'&&c.x;if(S.voice==='rec')return rec(file(c),...cut(c,sx?'x':'w'),()=>phone(c,k,'zh-TW'));return phone(c,k,S.voice)};
+const eng=c=>c.n&&!c.a?say(c.e.split('/')[0].replace(/\(.*?\)/g,''),'en-US'):S.voice==='rec'?rec(file(c),...cut(c,'e'),()=>say(c.e,'en-US')):say(c.e.replace(/\(.*?\)/g,'').replace(/[\u4e00-\u9fff+…]/g,' '),'en-US');
 const phone=(c,k,vo)=>{const tr=vo==='zh-TW';let t=k==='x'||c.c==='Grammar'&&c.x?(tr?c.xt||c.x:c.x):(tr?c.t||c.s:c.s);return say(t.replace(/…/g,'，'),vo)};
 /* study */
 const now=()=>Date.now(),got=i=>P[C[i].s]?.b>0;
@@ -879,31 +911,80 @@ function stop(){tok++;run=0;hush();if(S.view==='listen')listen()}
 function step(n){const r=run;tok++;hush();li+=n;if(r)go();else listen()}
 /* words */
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const HAY=C.map(c=>[c.s,c.t||'',flat(c.p.join('')),flat(c.p.join(' ')),c.e.toLowerCase(),c.c.toLowerCase()].join('|'));
+const hay=()=>C.map(c=>[c.s,c.t||'',flat(c.p.join('')),flat(c.p.join(' ')),c.e.toLowerCase(),c.c.toLowerCase()].join('|'));let HAY=hay();
 function words(){const q=flat($('q').value.trim());let g='',h='';
  C.forEach((c,i)=>{if(q&&!HAY[i].includes(q))return;if(c.c!==g)h+=`<h2>${esc(g=c.c)}</h2>`;h+=`<button data-i="${i}"><span class="han" lang="zh">${hz(c)}</span><span class="p">${col(c.p)}</span><span class="e">${esc(mean(c))}</span></button>`});
  $('list').innerHTML=h||'<p class="note">No words match. Try English, or pinyin without tone marks.</p>'}
 /* views */
-function view(v){if(S.view!==v&&run)stop();S.view=v;keep();for(const x of ['study','listen','words'])$('v-'+x).hidden=x!==v;
+function view(v){if(S.view!==v&&run)stop();S.view=v;keep();for(const x of ['study','listen','words','tr'])$('v-'+x).hidden=x!==v;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
- if(v==='study')study();if(v==='listen')listen();if(v==='words'&&!$('list').firstChild)words()}
+ if(v==='study')study();if(v==='listen')listen();if(v==='words'&&!$('list').firstChild)words();if(v==='tr')trans()}
+/* translate */
+const DW={e:null},CJ=/[\u3400-\u9fff]/;
+const cln=g=>g.replace(/\(.*?\)/g,'').replace(/^(to be|to|a|an|the) /,'').replace(/[!?.,]/g,'').replace(/\s+/g,' ').trim();
+function dparse(t){DW.e=t.split('\n').map(l=>{const [t,s,p,e,z,k]=l.split('\t'),n=+z;return {k:k?k.split('/'):null,t,s:s||t,n:p,e,z:n%100,w:n>=100,l:e.toLowerCase()}});DW.m=new Map();for(const x of DW.e){if(!DW.m.has(x.t))DW.m.set(x.t,x);if(!DW.m.has(x.s))DW.m.set(x.s,x)}}
+const STOP=new Set("a an the is are am was be do does did i i'm im you we me my your it this that to of in on at for with and or can could would will like please have has want need some any get there here's how what where when who which go id i'd if so".split(' '));
+const SYN={bathroom:'restroom',toilet:'restroom',washroom:'restroom',wc:'restroom',loo:'restroom',cab:'taxi',check:'bill',mrt:'metro',subway:'metro',wifi:'wi-fi',cheaper:'cheap',photo:'picture',bigger:'big',slower:'slowly',slow:'slowly',repeat:'again'};
+const toks=e=>e.toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z' -]/g,' ').split(/\s+/).filter(Boolean).map(w=>SYN[w]||w);
+const ASK=['where','how','who','what','when'];
+const deckScore=(e,q,qs)=>{const g=e.toLowerCase().split(/[,;:/(]| to /).map(cln);if(g.includes(q))return 150;if(qs.length<2)return 0;const t=toks(e),w=toks(q),c=w.filter(x=>!STOP.has(x)),k=ASK.find(x=>w.includes(x));
+ if(!c.length)return cln(e.toLowerCase())===q?150:0;if(k&&!t.includes(k))return 0;return c.every(x=>t.includes(x))?120-t.length:0};
+function dfind(raw,deck){
+ let q=raw.trim().toLowerCase().normalize('NFC');if(!q||!DW.e)return [];
+ if(CJ.test(q)){q=q.replace(/[^\u3400-\u9fff]/g,'');const r=[],h=DW.m.get(q);if(h)r.push(h,...DW.e.filter(x=>x!==h&&(x.t===q||x.s===q)));
+  if(!h||q.length>4){for(let i=0;i<q.length;){let n=Math.min(6,q.length-i),x;for(;n>0;n--)if(x=DW.m.get(q.slice(i,i+n)))break;if(x&&!r.includes(x))r.push(x);i+=n||1}}
+  if(q.length<4)r.push(...DW.e.filter(x=>!r.includes(x)&&(x.t.includes(q)||x.s.includes(q))).slice(0,30));return r.slice(0,40)}
+ q=cln(q);const py=q.normalize('NFD').replace(/[\u0300-\u0307\u0309-\u036f]/g,'').replace(/ü/g,'v').replace(/[^a-z]/g,'');
+ const run=q=>{const qs=q.split(' '),re=new RegExp('(^|[^a-z])'+q.replace(/[^a-z0-9 ]/g,'.')+'($|[^a-z])'),out=[];let ex=false;
+  for(const x of DW.e){let s=0;
+   if(x.k){const i=x.k.findIndex(k=>k.toLowerCase()===q);if(i>=0){s=190-i*4;ex=true}}
+   if(x.l.includes(q)&&re.test(x.l)){const g=x.l.split('/');for(let i=0;i<g.length;i++){const c=cln(g[i]);let v=0;if(/\((vulgar|slang|coll\.)\)/.test(g[i])&&c===q)v=30;else if(c===q){v=100-i*9;if(/\((literary|old|archaic|slang|dialect|bound form|vulgar|classical|internet)/.test(g[i]))v-=35}else if(c.split(/, ?| or /).includes(q))v=80-i*9;else if(re.test(c))v=(c.startsWith(q)?34:c.endsWith(' '+q)?30:18)-c.length/6-i*3;else if(re.test(g[i]))v=8;if(v>s)s=v}if(s>60)ex=true}
+   if(py.length>1&&x.n.length<40&&x.n.replace(/[1-5 ]/g,'')===py)s=Math.max(s,70);
+   if(s>0){const d=deck?.get(x.s);out.push([s+x.z*.75+(x.w?6:0)+(d?18:0)-(x.t.length===1&&s>60?4:0),x])}}
+  return [out.sort((a,b)=>b[0]-a[0]).map(r=>r[1]),ex]};
+ let [r,ex]=run(q);
+ if(!ex&&!q.includes(' '))for(const b of new Set([q.replace(/ies$/,'y'),q.replace(/es$/,''),q.replace(/s$/,''),q.replace(/ing$/,''),q.replace(/ing$/,'e'),q.replace(/(.)\1ing$/,'$1'),q.replace(/ed$/,''),q.replace(/d$/,'')])){if(b===q||b.length<3)continue;const [a,e2]=run(b);if(e2){r=[...a.slice(0,15),...r.filter(x=>!a.includes(x))];break}}
+ return r.slice(0,40)}
+let TR=[],WX=null,dj=null,tt=0;const DK=()=>new Map(C.map(c=>[c.s,c]));
+const dload=()=>dj??=fetch('dict.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(dparse).catch(()=>{dj=null;throw 0});
+async function trans(){const raw=$('tq').value,q=raw.trim(),my=++tt;$('t-clear').hidden=!raw;
+ const g=$('t-g');g.hidden=!q;if(q)g.href='https://translate.google.com/?sl='+(CJ.test(q)?'zh-TW&tl=en':'en&tl=zh-TW')+'&op=translate&text='+encodeURIComponent(q);
+ if(!DW.e){$('tlist').innerHTML='<p class="note">Opening the dictionary…</p>';try{await dload()}catch{if(my===tt)$('tlist').innerHTML='<p class="note">The dictionary has not downloaded yet. Open the app once with a connection.</p>';return}if(my!==tt)return;DJ().then(()=>load('audio/dict.mp3')).catch(()=>{})}
+ if(!q){TR=MY.slice().reverse().map(m=>C[IX.get(m.s)]).filter(Boolean);
+  $('tlist').innerHTML=(TR.length?'<h2>My words</h2>'+rows(TR):'')+'<p class="note">Look up a word in English, Chinese characters or pinyin. It works without a signal. Tap a word to hear it, show it to someone or save it to your cards.</p><p class="note">Dictionary: CC-CEDICT, with Taiwan words added.</p>';return}
+ const dk=DK(),lc=cln(q.toLowerCase()),qs=lc.split(' '),own=CJ.test(q)?[]:C.map(c=>[deckScore(c.e,lc,qs),c]).filter(x=>x[0]>90&&x[1].c!=='Grammar').sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,4),seen=new Set(own.map(c=>c.s));
+ const r=dfind(q,dk),pick=r.filter(x=>x.k?.some(k=>k.toLowerCase()===lc)),wrap=x=>{const d=dk.get(x.s);return d&&d.p.join()===card(x).p.join()?d:card(x)};
+ TR=[];for(const c of [...pick.map(wrap),...own,...r.map(wrap)]){const k=c.s+c.p.join();if(!TR.some(x=>x.s+x.p.join()===k))TR.push(c)}
+ let head='';if(!TR.length&&q.includes(' ')&&!CJ.test(q)){for(const w of new Set(q.toLowerCase().replace(/[^a-z' -]/g,' ').split(/\s+/)))if(w&&!STOP.has(w)&&w.length>1){const o=C.find(c=>c.c!=='Grammar'&&deckScore(c.e,w,[w])>=150),x=o||dfind(w,dk)[0];if(x){const c=o||wrap(x);if(!TR.some(y=>y.s===c.s))TR.push(c)}}
+  head='<p class="note">For the whole sentence, tap the yellow button. It needs a connection.</p>'+(TR.length?'<h2>Words in your sentence</h2>':'')}
+ $('tlist').scrollTop=0;$('tlist').innerHTML=head+rows(TR)||'<p class="note">No match. Check the spelling or try a simpler word.</p>'}
+const rows=a=>a.map((c,i)=>`<button data-r="${i}"><span class="han" lang="zh">${esc(hz(c))}</span><span class="p">${col(c.p)}</span><span class="e">${esc(mean(c))}</span></button>`).join('');
+function wshow(c){WX=c;const inn=IX.has(c.s),m=inn&&C[IX.get(c.s)].c===MINE;
+ $('w-body').innerHTML=word(c)+like(c)+`<button class="play" data-w="say">${SP}Hear it</button>`+(c.n?`<ul>${c.e.split('/').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<div class="ans"><p class="mean">${esc(mean(c))}</p>${c.x?`<p class="like">${esc(ehz(c))}<br>${esc(c.xe)}</p>`:''}</div>`)+`<div class="row">${m?'<button data-w="del">Remove from my words</button>':inn?'<button disabled>Already in your cards</button>':'<button class="go" data-w="add">Save to my words</button>'}</div>`;
+ if(!$('d-word').open)$('d-word').showModal()}
+function wsave(add){const c=WX;if(add)MY.push({t:c.t||c.s,s:c.s,n:c.n,e:c.e.slice(0,290)});else{MY=MY.filter(m=>m.s!==c.s);delete P[c.s];ls.set('prog',P)}
+ ls.set('my',MY);mine();HAY=hay();$('list').innerHTML='';if(S.topic!==TOP&&!CATS.includes(S.topic)){S.topic=TOP;keep()}
+ if(!ses||ses.topic!==S.topic||S.topic===MINE||ses.q.some(k=>!IX.has(k)))start();wshow(c);if(!$('tq').value.trim())trans()}
 function topics(){$('d-topic').querySelector('.db').innerHTML=[TOP,...CATS].map(t=>{const a=pool(t);return `<button data-t="${esc(t)}" aria-pressed="${t===S.topic}">${esc(t)}<small>${a.filter(got).length} of ${a.length} learned</small></button>`}).join('');$('d-topic').showModal()}
 const TL=[['媽','mā','First: high and flat, like holding a note'],['麻','má','Second: rises, like asking "huh?"'],['馬','mǎ','Third: dips low, then lifts a little'],['罵','mà','Fourth: drops sharply, like a firm "no!"'],['嗎','ma','Neutral: short and light, no tone mark. You hear it at the end of hǎo ma']];
 $('tonelist').innerHTML=TL.map(([h,p,d],i)=>{const t=(i+1)%5;return `<button class="tone" data-h="${i}">${ln(t)}<b class="t${t}">${p}</b><span>${d}</span></button>`}).join('')+'<p class="note">Tap a row to hear it. Tones can shift when words run together. Where that happens, the card shows how it is said aloud.</p>';
 const pm=t=>{$('p-msg').textContent=t;$('p-msg').hidden=false};
-async function pcopy(){const j=JSON.stringify(P);if(j==='{}')return pm('No progress to copy yet.');try{await navigator.clipboard.writeText(j);pm('Copied. Paste it into the other copy of the app.')}catch{$('p-in').value=j;$('p-in').select();pm('Your code is in the box above. Select all of it and copy.')}}
-function padd(){let o;try{o=JSON.parse($('p-in').value.trim())}catch{}if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).some(k=>IX.has(k)&&o[k]?.u))return pm('That is not a progress code. Copy it again and paste all of it.');
+async function pcopy(){const j=JSON.stringify(MY.length?{...P,_my:MY}:P);if(j==='{}')return pm('No progress to copy yet.');try{await navigator.clipboard.writeText(j);pm('Copied. Paste it into the other copy of the app.')}catch{$('p-in').value=j;$('p-in').select();pm('Your code is in the box above. Select all of it and copy.')}}
+function padd(){let o;try{o=JSON.parse($('p-in').value.trim())}catch{}if(Array.isArray(o?._my)){for(const m of o._my)if(good(m)&&!MY.some(x=>x.s===m.s))MY.push({t:m.t,s:m.s,n:m.n,e:m.e});ls.set('my',MY);mine();HAY=hay();$('list').innerHTML=''}
+ if(!o||typeof o!=='object'||Array.isArray(o)||!(o._my?.length)&&!Object.keys(o).some(k=>IX.has(k)&&o[k]?.u))return pm('That is not a progress code. Copy it again and paste all of it.');
  merge(o);$('p-in').value='';save();if(S.view==='study'){shown=false;study()}pm(`Done. You now have progress on ${Object.keys(P).length} cards.`)}
 /* events */
 document.addEventListener('click',e=>{const b=e.target.closest('button');
  if(!b){if(e.target.closest('#card')&&!shown&&ses.q.length&&!String(getSelection())){shown=true;study(true)}else if(e.target.tagName==='DIALOG')e.target.close();return}
  const d=b.dataset;
- if(d.v)view(d.v);else if('x' in d)b.closest('dialog').close();
+ if(d.r)wshow(TR[d.r]);else if(d.w){if(d.w==='say')zh(WX);else wsave(d.w==='add')}
+ else if(b.id==='t-clear'){$('tq').value='';trans();$('tq').focus()}
+ else if(d.v)view(d.v);else if('x' in d)b.closest('dialog').close();
  else if(d.t){S.topic=d.t;keep();stop();li=0;start();$('d-topic').close();view(S.view)}
  else if(d.say){const c=S.view==='listen'?(run&&stop(),lc()):cur();zh(c,d.say)}
  else if(d.i)zh(C[d.i]);else if(d.h)S.voice==='rec'?rec('audio/tones.mp3',...TN[d.h],()=>say(TL[d.h][0],'zh-TW')):say(TL[d.h][0],S.voice);
  else({show(){shown=true;study(true)},yes(){grade(true)},no(){grade(false)},undo,again(){start();study(true)},topic:topics,topic2:topics,'b-tones'(){$('d-tones').showModal()},'b-set'(){$('d-set').showModal()},'l-play'(){run?stop():go()},'p-copy':pcopy,'p-add':padd,'l-prev'(){step(-1)},'l-next'(){step(1)}})[b.id]?.()});
-$('q').addEventListener('input',words);
+$('q').addEventListener('input',words);let tm;$('tq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(trans,120)});$('tq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 document.addEventListener('keydown',e=>{if(S.view!=='study'||e.target.closest('input,select,dialog,button')||!ses.q.length)return;if(e.key===' '){e.preventDefault();if(shown)zh(cur());else{shown=true;study(true)}}else if(shown&&e.key==='ArrowRight')grade(true);else if(shown&&e.key==='ArrowLeft')grade(false)});
 for(const [i,k] of [['s-front','front'],['s-script','script'],['s-rate','rate'],['s-n','n'],['s-auto','auto'],['l-en','len'],['l-ex','lex']]){const el=$(i),x=el.type==='checkbox';if(x)el.checked=S[k];else el.value=S[k];
  el.addEventListener('change',()=>{S[k]=x?el.checked:el.value;keep();if(k==='n')start();if(k==='script')$('list').innerHTML='';if(k!=='len'&&k!=='lex'){if(run)return;view(S.view)}})}
